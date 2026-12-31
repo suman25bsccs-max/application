@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f985642] - 2026-12-31 14:25:06 IST
+
+- **Progression**: `af92ec5` --> `e28e120` --> `f985642`
+- **Old Commit Hash**: `af92ec5`
+- **New Commit Hash**: `f985642`
+- **Timestamp (IST)**: `2026-12-31 14:25:06 IST`
+- **Commit Message**: `add smart valve control`
+
+### Progression Summary
+Added shared valveOpen state and setValveOpen() method to LeakController for live valve control across the app.
+Updated setSensorStatus() so any simulated leak detection (Warning) automatically turns the water valve OFF.
+Added a Smart Water Valve control card on LeakDashboardScreen with explicit ON and OFF buttons and live status text.
+Synced the Water Valve summary card to reflect ON/OFF state immediately while keeping the blue and white design consistent.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__08-26-27.log covers this session.
+The file contains binary/control bytes and could not be rendered as plain text, so the commit diff was verified directly.
+The commit includes leak_controller.dart, leak_dashboard_screen.dart, and the updated log file.
+
+---
+
 ## [af92ec5] - 2026-12-31 14:21:09 IST
 
 - **Progression**: `7715f26` --> `064d585` --> `af92ec5`
