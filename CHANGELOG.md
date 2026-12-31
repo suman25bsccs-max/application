@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7715f26] - 2026-12-31 14:10:24 IST
+
+- **Progression**: `a8b75a2` --> `13f8081` --> `7715f26`
+- **Old Commit Hash**: `a8b75a2`
+- **New Commit Hash**: `7715f26`
+- **Timestamp (IST)**: `2026-12-31 14:10:24 IST`
+- **Commit Message**: `add leak simulation`
+
+### Progression Summary
+Added setSensorStatus() to LeakController to update sensor status live and persist changes to local storage.
+Added a Test Leak button on every sensor card in LeakSensorsScreen to simulate a leak and turn its status red immediately.
+Toggled the button to a green Reset icon when a sensor is in Warning state so users can clear the simulated leak.
+Synced status changes instantaneously across both the Sensors list and the 2D House Blueprint.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__08-26-27.log covers this session.
+The file contains binary/control bytes and could not be rendered as plain text, so the commit diff was verified directly.
+The commit includes leak_controller.dart, leak_sensors_screen.dart, and the updated log file.
+
+---
+
 ## [a8b75a2] - 2026-12-31 14:08:23 IST
 
 - **Progression**: `5e874b0` --> `cad87b6` --> `a8b75a2`
