@@ -20,12 +20,32 @@ class LeakController extends ChangeNotifier {
   bool _isLoading = false;
   bool _valveOpen = true;
   LeakStatus? _statusFilter;
+  final Set<String> _readReportIds = {};
 
   List<LeakReport> get reports => List.unmodifiable(_reports);
   List<Map<String, String>> get sensors => List.unmodifiable(_sensors);
   bool get isLoading => _isLoading;
   bool get valveOpen => _valveOpen;
   LeakStatus? get statusFilter => _statusFilter;
+
+  int get unreadCount =>
+      _reports.where((report) => !_readReportIds.contains(report.id)).length;
+
+  bool isReportRead(String id) => _readReportIds.contains(id);
+
+  void markAsRead(String id) {
+    if (_readReportIds.add(id)) {
+      notifyListeners();
+    }
+  }
+
+  void markAllAsRead() {
+    final before = _readReportIds.length;
+    _readReportIds.addAll(_reports.map((report) => report.id));
+    if (_readReportIds.length != before) {
+      notifyListeners();
+    }
+  }
 
   void setValveOpen(bool open) {
     if (_valveOpen == open) return;

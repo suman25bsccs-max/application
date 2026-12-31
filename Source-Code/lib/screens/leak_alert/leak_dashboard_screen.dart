@@ -23,6 +23,116 @@ class LeakDashboardScreen extends StatefulWidget {
 }
 
 class _LeakDashboardScreenState extends State<LeakDashboardScreen> {
+  void _showNotificationCenter(BuildContext context) {
+    final controller = widget.controller;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) {
+            final reports = controller.reports;
+            final unread = controller.unreadCount;
+            final textTheme = Theme.of(context).textTheme;
+            final colors = Theme.of(context).colorScheme;
+
+            return ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 520),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Notifications ($unread unread)',
+                            style: textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        if (unread > 0)
+                          TextButton(
+                            onPressed: controller.markAllAsRead,
+                            child: const Text('Mark all read'),
+                          ),
+                      ],
+                    ),
+                    const Divider(height: 16),
+                    if (reports.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 24),
+                        child: Center(child: Text('No notifications yet.')),
+                      )
+                    else
+                      Flexible(
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          itemCount: reports.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, index) {
+                            final report = reports[index];
+                            final read = controller.isReportRead(report.id);
+                            final isOpen = report.status == LeakStatus.open;
+                            final accent = isOpen
+                                ? const Color(0xFFDC2626)
+                                : colors.primary;
+
+                            return ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                                vertical: 4,
+                              ),
+                              leading: CircleAvatar(
+                                backgroundColor: accent.withValues(alpha: 0.12),
+                                child: Icon(
+                                  isOpen
+                                      ? Icons.warning_amber_rounded
+                                      : Icons.notifications_outlined,
+                                  color: accent,
+                                  size: 20,
+                                ),
+                              ),
+                              title: Text(
+                                report.title,
+                                style: TextStyle(
+                                  fontWeight:
+                                      read ? FontWeight.w500 : FontWeight.w800,
+                                ),
+                              ),
+                              subtitle: Text(report.location),
+                              trailing: read
+                                  ? Text(
+                                      'Read',
+                                      style: textTheme.labelSmall?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    )
+                                  : TextButton(
+                                      onPressed: () =>
+                                          controller.markAsRead(report.id),
+                                      child: const Text('Mark read'),
+                                    ),
+                              onTap: () => controller.markAsRead(report.id),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -70,6 +180,22 @@ class _LeakDashboardScreenState extends State<LeakDashboardScreen> {
                         ],
                       ),
                     ),
+                    ListenableBuilder(
+                      listenable: controller,
+                      builder: (context, _) {
+                        final unread = controller.unreadCount;
+                        return IconButton(
+                          tooltip: 'Notifications',
+                          onPressed: () => _showNotificationCenter(context),
+                          icon: Badge(
+                            isLabelVisible: unread > 0,
+                            label: Text(unread > 99 ? '99+' : '$unread'),
+                            child: const Icon(Icons.notifications_outlined),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 8),
                     AnimatedTap(
                       child: FilledButton.icon(
                         onPressed: onReportLeak,
