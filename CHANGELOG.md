@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a7a6986] - 2026-12-31 13:20:57 IST
+
+- **Progression**: `2122f5b` --> `8e51fe3` --> `a7a6986`
+- **Old Commit Hash**: `2122f5b`
+- **New Commit Hash**: `a7a6986`
+- **Timestamp (IST)**: `2026-12-31 13:20:57 IST`
+- **Commit Message**: `improve blueprint design`
+
+### Progression Summary
+Upgraded LeakBlueprintScreen with crisp blue technical styling on a deep navy drafting background.
+Added _BlueprintGridPainter to render a subtle 20px architectural grid behind the floor plan.
+Added clean 2D wall borders, exterior window bars on top walls, and door opening markers on bottom walls.
+Improved label contrast with bold uppercase room names paired with sensor IDs and pulsing status dots.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__07-08-39.log (2,289 bytes) covers this session.
+It records the request to improve the blueprint with clean 2D walls, doors, windows, room labels, and blue technical styling.
+It also captures git add . and invoking the commit workflow with "improve blueprint design".
+The logged actions match the updated leak_blueprint_screen.dart and log file included in this commit.
+
+---
+
 ## [2122f5b] - 2026-12-31 13:16:40 IST
 
 - **Progression**: `aecfb09` --> `27fdbf4` --> `2122f5b`
