@@ -53,6 +53,14 @@ class LeakController extends ChangeNotifier {
     await _storage.saveSensors(_sensors);
   }
 
+  Future<void> setSensorStatus(String id, String status) async {
+    final index = _sensors.indexWhere((s) => s['id'] == id);
+    if (index == -1) return;
+    _sensors[index] = {..._sensors[index], 'status': status};
+    notifyListeners();
+    await _storage.saveSensors(_sensors);
+  }
+
   List<LeakReport> get filteredReports {
     if (_statusFilter == null) return List.unmodifiable(_reports);
     return List.unmodifiable(

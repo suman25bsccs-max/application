@@ -275,6 +275,36 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
                                   ),
                                   const SizedBox(width: 6),
                                   IconButton(
+                                    tooltip: isWarning
+                                        ? 'Clear test leak'
+                                        : 'Test leak',
+                                    icon: Icon(
+                                      isWarning
+                                          ? Icons.restart_alt_rounded
+                                          : Icons.water_damage_outlined,
+                                      color: isWarning
+                                          ? const Color(0xFF059669)
+                                          : const Color(0xFFDC2626),
+                                    ),
+                                    onPressed: () {
+                                      final nextStatus =
+                                          isWarning ? 'Normal' : 'Warning';
+                                      widget.controller.setSensorStatus(
+                                        sensor['id']!,
+                                        nextStatus,
+                                      );
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            isWarning
+                                                ? '${sensor['id']} reset to Normal.'
+                                                : 'Leak simulated on ${sensor['id']}! Status set to red.',
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  IconButton(
                                     tooltip: 'Remove sensor',
                                     icon: const Icon(
                                       Icons.delete_outline,
