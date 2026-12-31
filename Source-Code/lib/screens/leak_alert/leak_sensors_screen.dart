@@ -21,6 +21,29 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
     'Second': ['Living Room', 'Bedroom 3', 'Utility Room', 'Bathroom', 'Terrace'],
   };
 
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+  String _floorFilter = 'All';
+  String _roomFilter = 'All';
+  String _statusFilter = 'All';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<String> get _availableRooms {
+    if (_floorFilter != 'All') {
+      return ['All', ..._floorRooms[_floorFilter]!];
+    }
+    final unique = <String>{};
+    for (final rooms in _floorRooms.values) {
+      unique.addAll(rooms);
+    }
+    return ['All', ...unique];
+  }
+
   Future<void> _showAddSensorDialog() async {
     String selectedFloor = 'Ground';
     String selectedRoom = _floorRooms[selectedFloor]!.first;
@@ -222,7 +245,30 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
           child: ListenableBuilder(
             listenable: widget.controller,
             builder: (context, _) {
-              final sensors = widget.controller.sensors;
+              final allSensors = widget.controller.sensors;
+              final query = _searchQuery.trim().toLowerCase();
+              final sensors = allSensors.where((sensor) {
+                final matchesQuery = query.isEmpty ||
+                    (sensor['id'] ?? '').toLowerCase().contains(query) ||
+                    (sensor['room'] ?? '').toLowerCase().contains(query) ||
+                    (sensor['floor'] ?? '').toLowerCase().contains(query);
+                final matchesFloor =
+                    _floorFilter == 'All' || sensor['floor'] == _floorFilter;
+                final matchesRoom =
+                    _roomFilter == 'All' || sensor['room'] == _roomFilter;
+                final statusLabel =
+                    sensor['status'] == 'Warning' ? 'Alert' : 'Online';
+                final matchesStatus =
+                    _statusFilter == 'All' || statusLabel == _statusFilter;
+                return matchesQuery &&
+                    matchesFloor &&
+                    matchesRoom &&
+                    matchesStatus;
+              }).toList();
+              final hasFilters = _searchQuery.isNotEmpty ||
+                  _floorFilter != 'All' ||
+                  _roomFilter != 'All' ||
+                  _statusFilter != 'All';
               return ListView(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
                 children: [
@@ -258,12 +304,153 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(
+                        children: [
+                          TextField(
+                            controller: _searchController,
+                            onChanged: (value) =>
+                                setState(() => _searchQuery = value),
+                            decoration: InputDecoration(
+                              prefixIcon: const Icon(Icons.search),
+                              hintText: 'Search by sensor ID, room, or floor...',
+                              border: const OutlineInputBorder(),
+                              isDense: true,
+                              suffixIcon: _searchQuery.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      icon: const Icon(Icons.clear),
+                                      onPressed: () {
+                                        _searchController.clear();
+                                        setState(() => _searchQuery = '');
+                                      },
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              SizedBox(
+                                width: 160,
+                                child: DropdownButtonFormField<String>(
+                                  initialValue: _floorFilter,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Floor',
+                                    border: OutlineInputBorder(),
+                                    isDense: true,
+                                  ),
+                                  items: ['All', ..._floorRooms.keys]
+                                      .map(
+                                        (floor) => DropdownMenuItem(
+                                          value: floor,
+                                          child: Text(
+                                            floor == 'All'
+                                                ? 'All Floors'
+                                                : '$floor Floor',
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (value) {
+                                    if (value == null) return;
+                                    setState(() {
+                                      _floorFilter = value;
+                                      _roomFilter = 'All';
+                                    });
+                                  },
+                                ),
+                              ),
+                              SizedBox(
+                                width: 180,
+                                child: DropdownButtonFormField<String>(
+                                  initialValue: _roomFilter,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Room',
+                                    border: OutlineInputBorder(),
+                                    isDense: true,
+                                  ),
+                                  items: _availableRooms
+                                      .map(
+                                        (room) => DropdownMenuItem(
+                                          value: room,
+                                          child: Text(
+                                            room == 'All' ? 'All Rooms' : room,
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(() => _roomFilter = value);
+                                    }
+                                  },
+                                ),
+                              ),
+                              SizedBox(
+                                width: 150,
+                                child: DropdownButtonFormField<String>(
+                                  initialValue: _statusFilter,
+                                  decoration: const InputDecoration(
+                                    labelText: 'Status',
+                                    border: OutlineInputBorder(),
+                                    isDense: true,
+                                  ),
+                                  items: const ['All', 'Online', 'Alert']
+                                      .map(
+                                        (status) => DropdownMenuItem(
+                                          value: status,
+                                          child: Text(
+                                            status == 'All'
+                                                ? 'All Statuses'
+                                                : status,
+                                          ),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      setState(() => _statusFilter = value);
+                                    }
+                                  },
+                                ),
+                              ),
+                              if (hasFilters)
+                                TextButton.icon(
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    setState(() {
+                                      _searchQuery = '';
+                                      _floorFilter = 'All';
+                                      _roomFilter = 'All';
+                                      _statusFilter = 'All';
+                                    });
+                                  },
+                                  icon: const Icon(Icons.filter_alt_off_outlined),
+                                  label: const Text('Clear'),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
                   if (sensors.isEmpty)
-                    const Card(
+                    Card(
                       child: Padding(
-                        padding: EdgeInsets.all(24),
-                        child: Center(child: Text('No sensors installed.')),
+                        padding: const EdgeInsets.all(24),
+                        child: Center(
+                          child: Text(
+                            hasFilters
+                                ? 'No sensors match your search or filters.'
+                                : 'No sensors installed.',
+                          ),
+                        ),
                       ),
                     )
                   else
