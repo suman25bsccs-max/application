@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [edbe9fe] - 2026-12-31 12:59:35 IST
+
+- **Progression**: `e1725e8` --> `5850417` --> `edbe9fe`
+- **Old Commit Hash**: `e1725e8`
+- **New Commit Hash**: `edbe9fe`
+- **Timestamp (IST)**: `2026-12-31 12:59:35 IST`
+- **Commit Message**: `creat three-floors blueprint`
+
+### Progression Summary
+Upgraded LeakBlueprintScreen into a clean 2D top-view house blueprint with Ground, First, and Second floors.
+Added floor-switching ChoiceChips with AnimatedSwitcher transitions for smooth floor navigation.
+Modeled simple proportional room shapes across all three floors with assigned sensor IDs and interactive selection.
+Integrated PulseIndicator on room boxes and the detail card so warning zones pulse visibly.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__07-08-39.log (1,112 bytes) covers this session.
+It records the request to create a clean 2D top-view house blueprint with Ground, First, and Second floors using simple room shapes.
+It also captures git add . and invoking the commit workflow with "creat three-floors blueprint".
+The logged actions match the updated leak_blueprint_screen.dart and log file included in this commit.
+
+---
+
 ## [e1725e8] - 2026-12-31 12:55:46 IST
 
 - **Progression**: `27a6fe6` --> `b7abde2` --> `e1725e8`
