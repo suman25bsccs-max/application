@@ -30,6 +30,8 @@ class ResponsiveShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= AppConstants.compactBreakpoint;
@@ -44,12 +46,50 @@ class ResponsiveShell extends StatelessWidget {
             body: Row(
               children: [
                 NavigationRail(
+                  backgroundColor: colors.surface,
                   selectedIndex: selectedIndex,
                   onDestinationSelected: onDestinationSelected,
                   extended: isExpanded,
+                  minExtendedWidth: 220,
+                  indicatorColor: colors.primary.withValues(alpha: 0.12),
+                  selectedIconTheme: IconThemeData(color: colors.primary),
+                  selectedLabelTextStyle: TextStyle(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w700,
+                  ),
                   labelType: isExpanded
                       ? NavigationRailLabelType.none
                       : NavigationRailLabelType.all,
+                  leading: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: colors.primary,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(
+                            Icons.water_drop_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        if (isExpanded) ...[
+                          const SizedBox(width: 10),
+                          Text(
+                            AppConstants.appName,
+                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: colors.primary,
+                                ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                   destinations: destinations
                       .map(
                         (item) => NavigationRailDestination(
@@ -70,13 +110,15 @@ class ResponsiveShell extends StatelessWidget {
         return Scaffold(
           body: body,
           bottomNavigationBar: NavigationBar(
+            backgroundColor: colors.surface,
+            indicatorColor: colors.primary.withValues(alpha: 0.12),
             selectedIndex: selectedIndex,
             onDestinationSelected: onDestinationSelected,
             destinations: destinations
                 .map(
                   (item) => NavigationDestination(
                     icon: Icon(item.icon),
-                    selectedIcon: Icon(item.selectedIcon),
+                    selectedIcon: Icon(item.selectedIcon, color: colors.primary),
                     label: item.label,
                   ),
                 )
