@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a3ccf18] - 2026-12-31 14:36:35 IST
+
+- **Progression**: `b86d39e` --> `4633ffa` --> `a3ccf18`
+- **Old Commit Hash**: `b86d39e`
+- **New Commit Hash**: `a3ccf18`
+- **Timestamp (IST)**: `2026-12-31 14:36:35 IST`
+- **Commit Message**: `add dark mode`
+
+### Progression Summary
+Added themeModeStorageKey to AppConstants and implemented loadThemeMode() and saveThemeMode() in LeakStorageService.
+Updated LeakController.load() to restore the saved theme preference on startup and setThemeMode() to persist every change.
+Added a Dark mode SwitchListTile in LeakSettingsScreen alongside the System/Light/Dark SegmentedButton selector.
+Theme changes apply live across every page via LeakAlertApp with zero extra dependencies.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__09-00-00.log covers this session.
+The updated log file was committed alongside the dark mode persistence changes.
+The commit includes app_constants.dart, leak_controller.dart, leak_settings_screen.dart, leak_storage_service.dart, and the log file.
+
+---
+
 ## [b86d39e] - 2026-12-31 14:32:48 IST
 
 - **Progression**: `9191388` --> `89d2648` --> `b86d39e`
