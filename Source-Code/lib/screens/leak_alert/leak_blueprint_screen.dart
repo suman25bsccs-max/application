@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../providers/leak_controller.dart';
 import '../../widgets/pulse_indicator.dart';
 
 class _BlueprintRoom {
@@ -17,7 +18,9 @@ class _BlueprintRoom {
 }
 
 class LeakBlueprintScreen extends StatefulWidget {
-  const LeakBlueprintScreen({super.key});
+  const LeakBlueprintScreen({super.key, required this.controller});
+
+  final LeakController controller;
 
   @override
   State<LeakBlueprintScreen> createState() => _LeakBlueprintScreenState();
@@ -79,10 +82,34 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final rows = _floors[_selectedFloor]!;
-    final active = _selectedRoom;
-    final isWarning = active.status == 'Warning';
-    final statusColor = isWarning ? const Color(0xFFDC2626) : const Color(0xFF059669);
+
+    return ListenableBuilder(
+      listenable: widget.controller,
+      builder: (context, _) {
+        final rows = _floors[_selectedFloor]!;
+        final baseActive = _selectedRoom;
+        final roomSensors =
+            widget.controller.sensorsForRoom(_selectedFloor, baseActive.name);
+        final activeSensorLabel = roomSensors.isEmpty
+            ? 'No sensor'
+            : roomSensors.map((s) => s['id']!).join(', ');
+        final activeStatus = roomSensors.isEmpty
+            ? 'Unmonitored'
+            : roomSensors.any((s) => s['status'] == 'Warning')
+                ? 'Warning'
+                : 'Normal';
+        final active = _BlueprintRoom(
+          name: baseActive.name,
+          sensor: activeSensorLabel,
+          status: activeStatus,
+          flex: baseActive.flex,
+        );
+        final isWarning = active.status == 'Warning';
+        final statusColor = isWarning
+            ? const Color(0xFFDC2626)
+            : active.status == 'Unmonitored'
+                ? const Color(0xFF64748B)
+                : const Color(0xFF059669);
 
     return SafeArea(
       child: Center(
@@ -196,14 +223,44 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
                                               if (c > 0) const SizedBox(width: 10),
                                               Expanded(
                                                 flex: rows[r][c].flex,
-                                                child: _RoomBox(
-                                                  room: rows[r][c],
-                                                  selected: rows[r][c].name == active.name,
-                                                  showTopWindow: r == 0,
-                                                  showBottomDoor: r == 0 || c == 0,
-                                                  onTap: () => setState(
-                                                    () => _selectedRoomName = rows[r][c].name,
-                                                  ),
+                                                child: Builder(
+                                                  builder: (context) {
+                                                    final cellRoom = rows[r][c];
+                                                    final liveSensors = widget.controller
+                                                        .sensorsForRoom(
+                                                      _selectedFloor,
+                                                      cellRoom.name,
+                                                    );
+                                                    final liveRoom = _BlueprintRoom(
+                                                      name: cellRoom.name,
+                                                      sensor: liveSensors.isEmpty
+                                                          ? 'No sensor'
+                                                          : liveSensors
+                                                              .map((s) => s['id']!)
+                                                              .join(', '),
+                                                      status: liveSensors.isEmpty
+                                                          ? 'Unmonitored'
+                                                          : liveSensors.any(
+                                                              (s) =>
+                                                                  s['status'] ==
+                                                                  'Warning',
+                                                            )
+                                                              ? 'Warning'
+                                                              : 'Normal',
+                                                      flex: cellRoom.flex,
+                                                    );
+                                                    return _RoomBox(
+                                                      room: liveRoom,
+                                                      selected:
+                                                          cellRoom.name == active.name,
+                                                      showTopWindow: r == 0,
+                                                      showBottomDoor: r == 0 || c == 0,
+                                                      onTap: () => setState(
+                                                        () => _selectedRoomName =
+                                                            cellRoom.name,
+                                                      ),
+                                                    );
+                                                  },
                                                 ),
                                               ),
                                             ],
@@ -300,6 +357,8 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
           ),
         ),
       ),
+    );
+      },
     );
   }
 }

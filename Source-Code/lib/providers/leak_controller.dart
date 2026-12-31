@@ -10,12 +10,46 @@ class LeakController extends ChangeNotifier {
   final LeakStorageService _storage;
 
   final List<LeakReport> _reports = [];
+  final List<Map<String, String>> _sensors = [
+    {'id': 'SN-101', 'floor': 'Ground', 'room': 'Living Room', 'status': 'Normal', 'battery': '96%'},
+    {'id': 'SN-102', 'floor': 'Ground', 'room': 'Kitchen', 'status': 'Warning', 'battery': '88%'},
+    {'id': 'SN-104', 'floor': 'Ground', 'room': 'Bathroom', 'status': 'Normal', 'battery': '94%'},
+    {'id': 'SN-205', 'floor': 'First', 'room': 'Utility Room', 'status': 'Normal', 'battery': '76%'},
+    {'id': 'SN-305', 'floor': 'Second', 'room': 'Terrace', 'status': 'Normal', 'battery': '91%'},
+  ];
   bool _isLoading = false;
   LeakStatus? _statusFilter;
 
   List<LeakReport> get reports => List.unmodifiable(_reports);
+  List<Map<String, String>> get sensors => List.unmodifiable(_sensors);
   bool get isLoading => _isLoading;
   LeakStatus? get statusFilter => _statusFilter;
+
+  List<Map<String, String>> sensorsForRoom(String floor, String room) {
+    return _sensors
+        .where((s) => s['floor'] == floor && s['room'] == room)
+        .toList();
+  }
+
+  void addSensor({
+    required String id,
+    required String floor,
+    required String room,
+  }) {
+    _sensors.insert(0, {
+      'id': id.trim(),
+      'floor': floor,
+      'room': room,
+      'status': 'Normal',
+      'battery': '100%',
+    });
+    notifyListeners();
+  }
+
+  void removeSensor(String id) {
+    _sensors.removeWhere((s) => s['id'] == id);
+    notifyListeners();
+  }
 
   List<LeakReport> get filteredReports {
     if (_statusFilter == null) return List.unmodifiable(_reports);

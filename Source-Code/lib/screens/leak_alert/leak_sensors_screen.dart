@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../providers/leak_controller.dart';
 import '../../widgets/animated_tap.dart';
 import '../../widgets/pulse_indicator.dart';
 
 class LeakSensorsScreen extends StatefulWidget {
-  const LeakSensorsScreen({super.key});
+  const LeakSensorsScreen({super.key, required this.controller});
+
+  final LeakController controller;
 
   @override
   State<LeakSensorsScreen> createState() => _LeakSensorsScreenState();
@@ -16,13 +19,6 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
     'First': ['Bedroom 1', 'Bathroom', 'Bedroom 2', 'Landing', 'Utility Room'],
     'Second': ['Living Room', 'Bedroom 3', 'Utility Room', 'Bathroom', 'Terrace'],
   };
-
-  final List<Map<String, String>> _sensors = [
-    {'id': 'SN-101', 'room': 'Ground • Kitchen', 'status': 'Alert', 'battery': '88%'},
-    {'id': 'SN-102', 'room': 'Ground • Bathroom', 'status': 'Online', 'battery': '94%'},
-    {'id': 'SN-201', 'room': 'First • Utility Room', 'status': 'Online', 'battery': '76%'},
-    {'id': 'SN-301', 'room': 'Second • Terrace', 'status': 'Online', 'battery': '91%'},
-  ];
 
   Future<void> _showAddSensorDialog() async {
     String selectedFloor = 'Ground';
@@ -70,12 +66,7 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
                       border: OutlineInputBorder(),
                     ),
                     items: rooms
-                        .map(
-                          (room) => DropdownMenuItem(
-                            value: room,
-                            child: Text(room),
-                          ),
-                        )
+                        .map((room) => DropdownMenuItem(value: room, child: Text(room)))
                         .toList(),
                     onChanged: (value) {
                       if (value != null) {
@@ -105,9 +96,8 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
                     if (name.isEmpty) return;
                     Navigator.of(dialogContext).pop({
                       'id': name,
-                      'room': '$selectedFloor • $selectedRoom',
-                      'status': 'Online',
-                      'battery': '100%',
+                      'floor': selectedFloor,
+                      'room': selectedRoom,
                     });
                   },
                   child: const Text('Install'),
@@ -122,11 +112,49 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
     nameController.dispose();
 
     if (installed == null || !mounted) return;
-    setState(() => _sensors.insert(0, installed));
+    widget.controller.addSensor(
+      id: installed['id']!,
+      floor: installed['floor']!,
+      room: installed['room']!,
+    );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Installed ${installed['id']} in ${installed['room']}.'),
+        content: Text(
+          'Installed ${installed['id']} in ${installed['floor']} • ${installed['room']}.',
+        ),
       ),
+    );
+  }
+
+  Future<void> _confirmRemoveSensor(Map<String, String> sensor) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Remove Sensor?'),
+        content: Text(
+          'Remove ${sensor['id']} from ${sensor['floor']} • ${sensor['room']}? '
+          'The blueprint will update immediately.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    widget.controller.removeSensor(sensor['id']!);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Removed ${sensor['id']}. Blueprint updated.')),
     );
   }
 
@@ -139,98 +167,132 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1120),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-            children: [
-              Row(
+          child: ListenableBuilder(
+            listenable: widget.controller,
+            builder: (context, _) {
+              final sensors = widget.controller.sensors;
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Sensors',
-                          style: textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: colors.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Monitor connected leak detectors and install new sensors.',
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  AnimatedTap(
-                    child: FilledButton.icon(
-                      onPressed: _showAddSensorDialog,
-                      icon: const Icon(Icons.add_circle_outline, size: 18),
-                      label: const Text('Add Sensor'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              for (final sensor in _sensors) ...[
-                Builder(
-                  builder: (context) {
-                    final isAlert = sensor['status'] == 'Alert';
-                    final badgeColor =
-                        isAlert ? const Color(0xFFDC2626) : const Color(0xFF059669);
-                    return Card(
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.all(16),
-                        leading: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: colors.primary.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(Icons.sensors_outlined, color: colors.primary),
-                        ),
-                        title: Text(
-                          '${sensor['id']} • ${sensor['room']}',
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        subtitle: Text('Battery: ${sensor['battery']}'),
-                        trailing: Container(
-                          padding:
-                              const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: badgeColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              PulseIndicator(
-                                color: badgeColor,
-                                size: 7,
-                                active: isAlert,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Sensors',
+                              style: textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: colors.primary,
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                sensor['status']!,
-                                style: TextStyle(
-                                  color: badgeColor,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 12,
-                                ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Monitor, install, or remove leak detectors.',
+                              style: textTheme.bodyMedium?.copyWith(
+                                color: colors.onSurfaceVariant,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 10),
-              ],
-            ],
+                      AnimatedTap(
+                        child: FilledButton.icon(
+                          onPressed: _showAddSensorDialog,
+                          icon: const Icon(Icons.add_circle_outline, size: 18),
+                          label: const Text('Add Sensor'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  if (sensors.isEmpty)
+                    const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: Text('No sensors installed.')),
+                      ),
+                    )
+                  else
+                    for (final sensor in sensors) ...[
+                      Builder(
+                        builder: (context) {
+                          final isWarning = sensor['status'] == 'Warning';
+                          final badgeColor = isWarning
+                              ? const Color(0xFFDC2626)
+                              : const Color(0xFF059669);
+                          return Card(
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.all(16),
+                              leading: Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: colors.primary.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Icon(
+                                  Icons.sensors_outlined,
+                                  color: colors.primary,
+                                ),
+                              ),
+                              title: Text(
+                                '${sensor['id']} • ${sensor['floor']} • ${sensor['room']}',
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                              subtitle: Text('Battery: ${sensor['battery']}'),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: badgeColor.withValues(alpha: 0.12),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        PulseIndicator(
+                                          color: badgeColor,
+                                          size: 7,
+                                          active: isWarning,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          isWarning ? 'Alert' : 'Online',
+                                          style: TextStyle(
+                                            color: badgeColor,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  IconButton(
+                                    tooltip: 'Remove sensor',
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      color: Color(0xFFDC2626),
+                                    ),
+                                    onPressed: () => _confirmRemoveSensor(sensor),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                ],
+              );
+            },
           ),
         ),
       ),

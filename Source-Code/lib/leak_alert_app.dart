@@ -57,17 +57,17 @@ class _LeakAlertAppState extends State<LeakAlertApp> {
           onViewReports: () => _selectTab(3),
         ),
       ),
-      const ResponsiveDestination(
+      ResponsiveDestination(
         label: 'Blueprint',
         icon: Icons.map_outlined,
         selectedIcon: Icons.map,
-        child: LeakBlueprintScreen(),
+        child: LeakBlueprintScreen(controller: _controller),
       ),
-      const ResponsiveDestination(
+      ResponsiveDestination(
         label: 'Sensors',
         icon: Icons.sensors_outlined,
         selectedIcon: Icons.sensors,
-        child: LeakSensorsScreen(),
+        child: LeakSensorsScreen(controller: _controller),
       ),
       ResponsiveDestination(
         label: 'Alerts',
