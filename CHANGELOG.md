@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [aecfb09] - 2026-12-31 13:06:13 IST
+
+- **Progression**: `00f6b0b` --> `785a6ef` --> `aecfb09`
+- **Old Commit Hash**: `00f6b0b`
+- **New Commit Hash**: `aecfb09`
+- **Timestamp (IST)**: `2026-12-31 13:06:13 IST`
+- **Commit Message**: `add house room`
+
+### Progression Summary
+Updated LeakBlueprintScreen room assignments across Ground, First, and Second floors to include Kitchen, Bathroom, Bedroom, Living Room, and Utility Room.
+Placed rooms logically on each floor while preserving existing sensor IDs and the warning indicator on the Kitchen.
+Increased room label font size and weight (14px, w800) with two-line wrapping for clear readability.
+Kept the responsive 2D top-view blueprint layout and blue/white design consistent.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__07-08-39.log (1,482 bytes) covers this session.
+It records the request to add kitchen, bathroom, bedroom, living room, and utility room to suitable floors and show room names clearly.
+It also captures git add . and invoking the commit workflow with "add house room".
+The logged actions match the updated leak_blueprint_screen.dart and log file included in this commit.
+
+---
+
 ## [00f6b0b] - 2026-12-31 13:03:09 IST
 
 - **Progression**: `edbe9fe` --> `4aefd25` --> `00f6b0b`
