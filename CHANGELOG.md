@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4e9c62b] - 2026-12-31 14:40:24 IST
+
+- **Progression**: `a3ccf18` --> `3c45cf3` --> `4e9c62b`
+- **Old Commit Hash**: `a3ccf18`
+- **New Commit Hash**: `4e9c62b`
+- **Timestamp (IST)**: `2026-12-31 14:40:24 IST`
+- **Commit Message**: `add sensors search and filters`
+
+### Progression Summary
+Added a search bar to LeakSensorsScreen for instant filtering by sensor ID, room, or floor.
+Added responsive dropdown filters for Floor, Room (dynamically scoped to the selected floor), and Status (All, Online, Alert).
+Added a Clear Filters button that resets search and dropdowns in one tap when any filter is active.
+Displayed a helpful empty-state message when no sensors match the current search or filters.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__09-00-00.log covers this session.
+The updated log file was committed alongside the sensor search and filter changes.
+The commit includes leak_sensors_screen.dart and the updated log file.
+
+---
+
 ## [a3ccf18] - 2026-12-31 14:36:35 IST
 
 - **Progression**: `b86d39e` --> `4633ffa` --> `a3ccf18`
