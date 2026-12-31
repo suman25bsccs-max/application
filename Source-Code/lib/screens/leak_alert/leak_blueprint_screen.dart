@@ -400,6 +400,12 @@ class _RoomBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final warning = room.status == 'Warning';
+    final offline = room.status == 'Unmonitored' || room.status == 'Offline';
+    final sensorColor = warning
+        ? const Color(0xFFEF4444)
+        : offline
+            ? const Color(0xFF94A3B8)
+            : const Color(0xFF22C55E);
     final wallColor = warning
         ? const Color(0xFFF87171)
         : selected
@@ -445,12 +451,30 @@ class _RoomBox extends StatelessWidget {
                         ),
                       ),
                     ),
-                    PulseIndicator(
-                      color: warning
-                          ? const Color(0xFFEF4444)
-                          : const Color(0xFF34D399),
-                      size: 6,
-                      active: warning,
+                    // Small animated 2D sensor icon (green=safe, red=leak, grey=offline)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PulseIndicator(
+                          color: sensorColor,
+                          size: 6,
+                          active: !offline,
+                        ),
+                        const SizedBox(width: 2),
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            color: sensorColor.withValues(alpha: 0.2),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: sensorColor, width: 1),
+                          ),
+                          child: Icon(
+                            Icons.sensors,
+                            size: 12,
+                            color: sensorColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
