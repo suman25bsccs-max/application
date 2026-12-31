@@ -6,7 +6,7 @@ import '../../providers/leak_controller.dart';
 import '../../widgets/animated_tap.dart';
 import '../../widgets/pulse_indicator.dart';
 
-class LeakDashboardScreen extends StatelessWidget {
+class LeakDashboardScreen extends StatefulWidget {
   const LeakDashboardScreen({
     super.key,
     required this.controller,
@@ -19,9 +19,19 @@ class LeakDashboardScreen extends StatelessWidget {
   final VoidCallback onViewReports;
 
   @override
+  State<LeakDashboardScreen> createState() => _LeakDashboardScreenState();
+}
+
+class _LeakDashboardScreenState extends State<LeakDashboardScreen> {
+  bool _valveOpen = true;
+
+  @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final controller = widget.controller;
+    final onReportLeak = widget.onReportLeak;
+    final onViewReports = widget.onViewReports;
 
     return SafeArea(
       child: Column(
@@ -176,31 +186,45 @@ class LeakDashboardScreen extends StatelessWidget {
                               children: [
                                 _SummaryCard(
                                   width: cardWidth,
-                                  label: 'Total Alerts',
-                                  count: controller.reports.length,
-                                  icon: Icons.water_drop_outlined,
+                                  label: 'Total Sensors',
+                                  value: '12',
+                                  subtitle: '4 zones covered',
+                                  icon: Icons.sensors_outlined,
                                   accent: colors.primary,
                                 ),
                                 _SummaryCard(
                                   width: cardWidth,
-                                  label: 'Open',
-                                  count: controller.openCount,
+                                  label: 'Active Sensors',
+                                  value: '11',
+                                  subtitle: '92% online',
+                                  icon: Icons.wifi_tethering_outlined,
+                                  accent: const Color(0xFF059669),
+                                ),
+                                _SummaryCard(
+                                  width: cardWidth,
+                                  label: 'Leak Detected',
+                                  value: controller.openCount.toString(),
+                                  subtitle: controller.openCount == 0
+                                      ? 'All clear'
+                                      : 'Needs attention',
                                   icon: Icons.warning_amber_rounded,
                                   accent: const Color(0xFFDC2626),
+                                  pulse: controller.openCount > 0,
                                 ),
                                 _SummaryCard(
                                   width: cardWidth,
-                                  label: 'In Progress',
-                                  count: controller.inProgressCount,
-                                  icon: Icons.build_circle_outlined,
-                                  accent: const Color(0xFF2563EB),
-                                ),
-                                _SummaryCard(
-                                  width: cardWidth,
-                                  label: 'Resolved',
-                                  count: controller.resolvedCount,
-                                  icon: Icons.check_circle_outline,
-                                  accent: const Color(0xFF059669),
+                                  label: 'Water Valve',
+                                  value: _valveOpen ? 'Open' : 'Closed',
+                                  subtitle: _valveOpen
+                                      ? 'Tap to shut off'
+                                      : 'Tap to reopen',
+                                  icon: _valveOpen
+                                      ? Icons.water_drop_outlined
+                                      : Icons.block_outlined,
+                                  accent: _valveOpen
+                                      ? const Color(0xFF2563EB)
+                                      : const Color(0xFFD97706),
+                                  onTap: () => setState(() => _valveOpen = !_valveOpen),
                                 ),
                               ],
                             );
@@ -265,56 +289,81 @@ class _SummaryCard extends StatelessWidget {
   const _SummaryCard({
     required this.width,
     required this.label,
-    required this.count,
+    required this.value,
+    required this.subtitle,
     required this.icon,
     required this.accent,
+    this.pulse = false,
+    this.onTap,
   });
 
   final double width;
   final String label;
-  final int count;
+  final String value;
+  final String subtitle;
   final IconData icon;
   final Color accent;
+  final bool pulse;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: accent, size: 22),
+    final card = Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: accent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(width: 14),
-              Column(
+              child: Icon(icon, color: accent, size: 22),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    count.toString(),
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                  Row(
+                    children: [
+                      Text(
+                        value,
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                      if (pulse) ...[
+                        const SizedBox(width: 6),
+                        PulseIndicator(color: accent, size: 7),
+                      ],
+                    ],
                   ),
                   Text(
                     label,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          color: accent,
                         ),
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
+    );
+
+    return SizedBox(
+      width: width,
+      child: onTap == null ? card : AnimatedTap(onTap: onTap, child: card),
     );
   }
 }
