@@ -170,41 +170,51 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
                         duration: const Duration(milliseconds: 220),
                         child: Container(
                           key: ValueKey<String>(_selectedFloor),
-                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
+                            color: const Color(0xFF0F2D59),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: colors.primary.withValues(alpha: 0.45),
-                              width: 2,
+                              color: const Color(0xFF60A5FA),
+                              width: 2.5,
                             ),
                           ),
-                          child: Column(
-                            children: [
-                              for (var r = 0; r < rows.length; r++) ...[
-                                if (r > 0) const SizedBox(height: 8),
-                                SizedBox(
-                                  height: 120,
-                                  child: Row(
-                                    children: [
-                                      for (var c = 0; c < rows[r].length; c++) ...[
-                                        if (c > 0) const SizedBox(width: 8),
-                                        Expanded(
-                                          flex: rows[r][c].flex,
-                                          child: _RoomBox(
-                                            room: rows[r][c],
-                                            selected: rows[r][c].name == active.name,
-                                            onTap: () => setState(
-                                              () => _selectedRoomName = rows[r][c].name,
-                                            ),
-                                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: CustomPaint(
+                              painter: _BlueprintGridPainter(),
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Column(
+                                  children: [
+                                    for (var r = 0; r < rows.length; r++) ...[
+                                      if (r > 0) const SizedBox(height: 10),
+                                      SizedBox(
+                                        height: 128,
+                                        child: Row(
+                                          children: [
+                                            for (var c = 0; c < rows[r].length; c++) ...[
+                                              if (c > 0) const SizedBox(width: 10),
+                                              Expanded(
+                                                flex: rows[r][c].flex,
+                                                child: _RoomBox(
+                                                  room: rows[r][c],
+                                                  selected: rows[r][c].name == active.name,
+                                                  showTopWindow: r == 0,
+                                                  showBottomDoor: r == 0 || c == 0,
+                                                  onTap: () => setState(
+                                                    () => _selectedRoomName = rows[r][c].name,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ],
                                         ),
-                                      ],
+                                      ),
                                     ],
-                                  ),
+                                  ],
                                 ),
-                              ],
-                            ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -294,72 +304,141 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
   }
 }
 
+class _BlueprintGridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFF60A5FA).withValues(alpha: 0.16)
+      ..strokeWidth = 1;
+    const step = 20.0;
+    for (double x = 0; x <= size.width; x += step) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+    for (double y = 0; y <= size.height; y += step) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
 class _RoomBox extends StatelessWidget {
   const _RoomBox({
     required this.room,
     required this.selected,
+    required this.showTopWindow,
+    required this.showBottomDoor,
     required this.onTap,
   });
 
   final _BlueprintRoom room;
   final bool selected;
+  final bool showTopWindow;
+  final bool showBottomDoor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final warning = room.status == 'Warning';
-    final accent = warning ? const Color(0xFFDC2626) : colors.primary;
+    final wallColor = warning
+        ? const Color(0xFFF87171)
+        : selected
+            ? const Color(0xFF93C5FD)
+            : const Color(0xFFBFDBFE);
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: selected ? accent.withValues(alpha: 0.12) : Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: selected ? accent : colors.primary.withValues(alpha: 0.35),
-            width: selected ? 2 : 1.2,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      borderRadius: BorderRadius.circular(6),
+      child: Stack(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: double.infinity,
+            height: double.infinity,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: selected
+                  ? const Color(0xFF1E40AF).withValues(alpha: 0.65)
+                  : const Color(0xFF173A6E).withValues(alpha: 0.55),
+              borderRadius: BorderRadius.circular(4),
+              border: Border.all(
+                color: wallColor,
+                width: selected ? 2.4 : 1.6,
+              ),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    room.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14,
-                      color: warning ? const Color(0xFFDC2626) : const Color(0xFF0F172A),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        room.name.toUpperCase(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                          letterSpacing: 0.5,
+                          color: warning ? const Color(0xFFFCA5A5) : Colors.white,
+                        ),
+                      ),
                     ),
-                  ),
+                    PulseIndicator(
+                      color: warning
+                          ? const Color(0xFFEF4444)
+                          : const Color(0xFF34D399),
+                      size: 6,
+                      active: warning,
+                    ),
+                  ],
                 ),
-                PulseIndicator(
-                  color: warning ? const Color(0xFFDC2626) : const Color(0xFF059669),
-                  size: 6,
-                  active: warning,
+                Text(
+                  room.sensor,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFFBFDBFE),
+                    letterSpacing: 0.4,
+                  ),
                 ),
               ],
             ),
-            Text(
-              room.sensor,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: colors.onSurfaceVariant,
+          ),
+          // Exterior Window Symbol (top wall)
+          if (showTopWindow)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  width: 42,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF38BDF8),
+                    border: Border.all(color: Colors.white, width: 0.8),
+                  ),
+                ),
               ),
             ),
-          ],
-        ),
+          // Door Opening Symbol (bottom wall)
+          if (showBottomDoor)
+            Positioned(
+              bottom: 0,
+              left: 16,
+              child: Container(
+                width: 24,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0F2D59),
+                  border: Border.all(color: const Color(0xFF93C5FD), width: 1),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
