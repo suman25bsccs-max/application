@@ -36,9 +36,24 @@ class ResponsiveShell extends StatelessWidget {
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= AppConstants.compactBreakpoint;
         final isExpanded = constraints.maxWidth >= AppConstants.mediumBreakpoint;
-        final body = IndexedStack(
-          index: selectedIndex,
-          children: destinations.map((item) => item.child).toList(),
+        final body = AnimatedSwitcher(
+          duration: const Duration(milliseconds: 240),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            final offset = Tween<Offset>(
+              begin: const Offset(0.02, 0),
+              end: Offset.zero,
+            ).animate(animation);
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(position: offset, child: child),
+            );
+          },
+          child: KeyedSubtree(
+            key: ValueKey<int>(selectedIndex),
+            child: destinations[selectedIndex].child,
+          ),
         );
 
         if (isWide) {

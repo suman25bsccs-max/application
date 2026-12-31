@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/app_constants.dart';
 import '../../models/leak_report.dart';
 import '../../providers/leak_controller.dart';
+import '../../widgets/animated_tap.dart';
+import '../../widgets/pulse_indicator.dart';
 
 class LeakDashboardScreen extends StatelessWidget {
   const LeakDashboardScreen({
@@ -60,10 +62,12 @@ class LeakDashboardScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    FilledButton.icon(
-                      onPressed: onReportLeak,
-                      icon: const Icon(Icons.add_alert_outlined, size: 18),
-                      label: Text(isCompact ? 'Report' : 'Report leak'),
+                    AnimatedTap(
+                      child: FilledButton.icon(
+                        onPressed: onReportLeak,
+                        icon: const Icon(Icons.add_alert_outlined, size: 18),
+                        label: Text(isCompact ? 'Report' : 'Report leak'),
+                      ),
                     ),
                   ],
                 );
@@ -357,13 +361,24 @@ class _RecentAlertTile extends StatelessWidget {
             color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(999),
           ),
-          child: Text(
-            report.status.label,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PulseIndicator(
+                color: color,
+                size: 7,
+                active: report.status == LeakStatus.open,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                report.status.label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ),
         ),
       ],

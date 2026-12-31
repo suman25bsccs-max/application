@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../widgets/pulse_indicator.dart';
+
 class LeakSensorsScreen extends StatelessWidget {
   const LeakSensorsScreen({super.key});
 
@@ -64,13 +66,24 @@ class LeakSensorsScreen extends StatelessWidget {
                             color: badgeColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(999),
                           ),
-                          child: Text(
-                            sensor['status']!,
-                            style: TextStyle(
-                              color: badgeColor,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              PulseIndicator(
+                                color: badgeColor,
+                                size: 7,
+                                active: isAlert,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                sensor['status']!,
+                                style: TextStyle(
+                                  color: badgeColor,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
