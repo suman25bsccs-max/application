@@ -68,6 +68,93 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
   String _selectedFloor = 'Ground';
   String _selectedRoomName = 'Kitchen';
 
+  void _showSensorDetailsSheet({
+    required BuildContext context,
+    required _BlueprintRoom room,
+    required String floor,
+  }) {
+    final warning = room.status == 'Warning';
+    final offline = room.status == 'Unmonitored' || room.status == 'Offline';
+    final statusColor = warning
+        ? const Color(0xFFDC2626)
+        : offline
+            ? const Color(0xFF64748B)
+            : const Color(0xFF059669);
+    final lastActivity = warning
+        ? '1 min ago (Leak detected)'
+        : offline
+            ? 'No recent activity'
+            : 'Just now';
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final textTheme = Theme.of(sheetContext).textTheme;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: statusColor.withValues(alpha: 0.12),
+                    child: PulseIndicator(
+                      color: statusColor,
+                      size: 8,
+                      active: !offline,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Sensor Details',
+                      style: textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      room.status,
+                      style: TextStyle(
+                        color: statusColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 24),
+              Wrap(
+                spacing: 28,
+                runSpacing: 14,
+                children: [
+                  _DetailItem(label: 'Sensor ID', value: room.sensor),
+                  _DetailItem(label: 'Room', value: room.name),
+                  _DetailItem(label: 'Floor', value: '$floor Floor'),
+                  _DetailItem(label: 'Status', value: room.status),
+                  _DetailItem(label: 'Last Activity', value: lastActivity),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   _BlueprintRoom get _selectedRoom {
     final rows = _floors[_selectedFloor]!;
     for (final row in rows) {
@@ -259,6 +346,17 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
                                                         () => _selectedRoomName =
                                                             cellRoom.name,
                                                       ),
+                                                      onSensorTap: () {
+                                                        setState(
+                                                          () => _selectedRoomName =
+                                                              cellRoom.name,
+                                                        );
+                                                        _showSensorDetailsSheet(
+                                                          context: context,
+                                                          room: liveRoom,
+                                                          floor: _selectedFloor,
+                                                        );
+                                                      },
                                                     );
                                                   },
                                                 ),
@@ -389,6 +487,7 @@ class _RoomBox extends StatelessWidget {
     required this.showTopWindow,
     required this.showBottomDoor,
     required this.onTap,
+    required this.onSensorTap,
   });
 
   final _BlueprintRoom room;
@@ -396,6 +495,7 @@ class _RoomBox extends StatelessWidget {
   final bool showTopWindow;
   final bool showBottomDoor;
   final VoidCallback onTap;
+  final VoidCallback onSensorTap;
 
   @override
   Widget build(BuildContext context) {
@@ -451,30 +551,37 @@ class _RoomBox extends StatelessWidget {
                         ),
                       ),
                     ),
-                    // Small animated 2D sensor icon (green=safe, red=leak, grey=offline)
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        PulseIndicator(
-                          color: sensorColor,
-                          size: 6,
-                          active: !offline,
+                    // Clickable animated 2D sensor icon (green=safe, red=leak, grey=offline)
+                    InkWell(
+                      borderRadius: BorderRadius.circular(999),
+                      onTap: onSensorTap,
+                      child: Padding(
+                        padding: const EdgeInsets.all(2),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            PulseIndicator(
+                              color: sensorColor,
+                              size: 6,
+                              active: !offline,
+                            ),
+                            const SizedBox(width: 2),
+                            Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                color: sensorColor.withValues(alpha: 0.2),
+                                shape: BoxShape.circle,
+                                border: Border.all(color: sensorColor, width: 1),
+                              ),
+                              child: Icon(
+                                Icons.sensors,
+                                size: 12,
+                                color: sensorColor,
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 2),
-                        Container(
-                          padding: const EdgeInsets.all(3),
-                          decoration: BoxDecoration(
-                            color: sensorColor.withValues(alpha: 0.2),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: sensorColor, width: 1),
-                          ),
-                          child: Icon(
-                            Icons.sensors,
-                            size: 12,
-                            color: sensorColor,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
