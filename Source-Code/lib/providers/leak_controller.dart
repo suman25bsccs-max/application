@@ -36,10 +36,11 @@ class LeakController extends ChangeNotifier {
   String get themeMode => _themeMode;
   LeakStatus? get statusFilter => _statusFilter;
 
-  void setThemeMode(String mode) {
+  Future<void> setThemeMode(String mode) async {
     if (_themeMode == mode) return;
     _themeMode = mode;
     notifyListeners();
+    await _storage.saveThemeMode(mode);
   }
 
   void setPushAlerts(bool value) {
@@ -153,6 +154,11 @@ class LeakController extends ChangeNotifier {
         _sensors
           ..clear()
           ..addAll(savedSensors);
+      }
+
+      final savedTheme = await _storage.loadThemeMode();
+      if (savedTheme == 'light' || savedTheme == 'dark' || savedTheme == 'system') {
+        _themeMode = savedTheme!;
       }
     } finally {
       _isLoading = false;

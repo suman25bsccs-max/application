@@ -40,4 +40,14 @@ class LeakStorageService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(AppConstants.sensorsStorageKey, jsonEncode(sensors));
   }
+
+  Future<String?> loadThemeMode() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(AppConstants.themeModeStorageKey);
+  }
+
+  Future<void> saveThemeMode(String mode) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(AppConstants.themeModeStorageKey, mode);
+  }
 }

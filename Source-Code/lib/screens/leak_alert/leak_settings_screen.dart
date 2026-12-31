@@ -53,6 +53,26 @@ class LeakSettingsScreen extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 12),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            secondary: Icon(
+                              controller.themeMode == 'dark'
+                                  ? Icons.dark_mode
+                                  : Icons.light_mode,
+                              color: colors.primary,
+                            ),
+                            title: const Text('Dark mode'),
+                            subtitle: Text(
+                              controller.themeMode == 'dark'
+                                  ? 'Dark theme active (saved locally)'
+                                  : 'Light theme active (saved locally)',
+                            ),
+                            value: controller.themeMode == 'dark',
+                            onChanged: (isDark) {
+                              controller.setThemeMode(isDark ? 'dark' : 'light');
+                            },
+                          ),
+                          const Divider(height: 12),
                           SegmentedButton<String>(
                             segments: const [
                               ButtonSegment(
