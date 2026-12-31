@@ -23,8 +23,6 @@ class LeakDashboardScreen extends StatefulWidget {
 }
 
 class _LeakDashboardScreenState extends State<LeakDashboardScreen> {
-  bool _valveOpen = true;
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -214,21 +212,97 @@ class _LeakDashboardScreenState extends State<LeakDashboardScreen> {
                                 _SummaryCard(
                                   width: cardWidth,
                                   label: 'Water Valve',
-                                  value: _valveOpen ? 'Open' : 'Closed',
-                                  subtitle: _valveOpen
-                                      ? 'Tap to shut off'
-                                      : 'Tap to reopen',
-                                  icon: _valveOpen
+                                  value: controller.valveOpen ? 'ON' : 'OFF',
+                                  subtitle: controller.valveOpen
+                                      ? 'Flow active'
+                                      : 'Auto shut-off / Closed',
+                                  icon: controller.valveOpen
                                       ? Icons.water_drop_outlined
                                       : Icons.block_outlined,
-                                  accent: _valveOpen
+                                  accent: controller.valveOpen
                                       ? const Color(0xFF2563EB)
                                       : const Color(0xFFD97706),
-                                  onTap: () => setState(() => _valveOpen = !_valveOpen),
+                                  onTap: () => controller
+                                      .setValveOpen(!controller.valveOpen),
                                 ),
                               ],
                             );
                           },
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Smart Water Valve Control Card
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(20),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: (controller.valveOpen
+                                            ? const Color(0xFF2563EB)
+                                            : const Color(0xFFD97706))
+                                        .withValues(alpha: 0.12),
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Icon(
+                                    controller.valveOpen
+                                        ? Icons.water_drop_rounded
+                                        : Icons.block_rounded,
+                                    color: controller.valveOpen
+                                        ? const Color(0xFF2563EB)
+                                        : const Color(0xFFD97706),
+                                  ),
+                                ),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Smart Water Valve',
+                                        style: textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      Text(
+                                        controller.valveOpen
+                                            ? 'Status: ON • Auto-closes when a leak is detected'
+                                            : 'Status: OFF • Main water supply shut off',
+                                        style: textTheme.bodySmall?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Wrap(
+                                  spacing: 8,
+                                  children: [
+                                    FilledButton(
+                                      onPressed: controller.valveOpen
+                                          ? null
+                                          : () => controller.setValveOpen(true),
+                                      child: const Text('ON'),
+                                    ),
+                                    OutlinedButton(
+                                      onPressed: controller.valveOpen
+                                          ? () => controller.setValveOpen(false)
+                                          : null,
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor: const Color(0xFFDC2626),
+                                        side: const BorderSide(
+                                          color: Color(0xFFDC2626),
+                                        ),
+                                      ),
+                                      child: const Text('OFF'),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 20),
 

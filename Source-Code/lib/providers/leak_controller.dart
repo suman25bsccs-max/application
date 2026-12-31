@@ -18,12 +18,20 @@ class LeakController extends ChangeNotifier {
     {'id': 'SN-305', 'floor': 'Second', 'room': 'Terrace', 'status': 'Normal', 'battery': '91%'},
   ];
   bool _isLoading = false;
+  bool _valveOpen = true;
   LeakStatus? _statusFilter;
 
   List<LeakReport> get reports => List.unmodifiable(_reports);
   List<Map<String, String>> get sensors => List.unmodifiable(_sensors);
   bool get isLoading => _isLoading;
+  bool get valveOpen => _valveOpen;
   LeakStatus? get statusFilter => _statusFilter;
+
+  void setValveOpen(bool open) {
+    if (_valveOpen == open) return;
+    _valveOpen = open;
+    notifyListeners();
+  }
 
   List<Map<String, String>> sensorsForRoom(String floor, String room) {
     return _sensors
@@ -57,6 +65,9 @@ class LeakController extends ChangeNotifier {
     final index = _sensors.indexWhere((s) => s['id'] == id);
     if (index == -1) return;
     _sensors[index] = {..._sensors[index], 'status': status};
+    if (status == 'Warning') {
+      _valveOpen = false;
+    }
     notifyListeners();
     await _storage.saveSensors(_sensors);
   }
