@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e2e3e9a] - 2026-12-31 13:27:53 IST
+
+- **Progression**: `c9a57da` --> `41c35db` --> `e2e3e9a`
+- **Old Commit Hash**: `c9a57da`
+- **New Commit Hash**: `e2e3e9a`
+- **Timestamp (IST)**: `2026-12-31 13:27:53 IST`
+- **Commit Message**: `add sensor removal`
+
+### Progression Summary
+Centralized installed sensor state in LeakController with sensors, sensorsForRoom, addSensor, and removeSensor.
+Added a red remove icon button and confirmation dialog on LeakSensorsScreen so users can safely remove installed sensors.
+Connected LeakBlueprintScreen to LeakController via ListenableBuilder so adding or removing a sensor updates the blueprint immediately.
+Wired the shared controller into both screens from LeakAlertApp with zero extra dependencies.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__07-08-39.log (2,814 bytes) covers this session.
+It records the request to allow users to select and remove installed sensors with a confirmation message and update the blueprint immediately.
+It also captures git add . and invoking the commit workflow with "add sensor removal".
+The logged actions match the four updated Dart files and log file included in this commit.
+
+---
+
 ## [c9a57da] - 2026-12-31 13:24:42 IST
 
 - **Progression**: `a7a6986` --> `1428972` --> `c9a57da`
