@@ -15,9 +15,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('LeakAlert'), findsOneWidget);
+    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.text('Blueprint'), findsOneWidget);
+    expect(find.text('Sensors'), findsOneWidget);
     expect(find.text('Alerts'), findsOneWidget);
-    expect(find.text('Report'), findsOneWidget);
-    expect(find.text('Tips'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
   });
 
   testWidgets('LeakAlertApp switches to navigation rail on wide screens',
@@ -30,7 +32,40 @@ void main() {
     await tester.pumpWidget(LeakAlertApp(controller: controller));
     await tester.pumpAndSettle();
 
-    expect(find.text('LeakAlert'), findsOneWidget);
-    expect(find.text('Report leak'), findsOneWidget);
+    expect(find.text('LeakAlert'), findsWidgets);
+    expect(find.text('Smart Water Valve'), findsOneWidget);
+    expect(find.text('ON'), findsOneWidget);
+    expect(find.text('OFF'), findsOneWidget);
+  });
+
+  test('LeakController manages sensors, valve auto shut-off, and theme',
+      () async {
+    final controller = LeakController();
+    await controller.load();
+
+    // Add & remove sensor
+    final initialCount = controller.sensors.length;
+    await controller.addSensor(id: 'SN-999', floor: 'Ground', room: 'Kitchen');
+    expect(controller.sensors.length, initialCount + 1);
+
+    // Simulated leak automatically turns valve OFF when autoShutoff is enabled
+    expect(controller.valveOpen, isTrue);
+    await controller.setSensorStatus('SN-999', 'Warning');
+    expect(controller.valveOpen, isFalse);
+
+    // Reopen valve manually
+    controller.setValveOpen(true);
+    expect(controller.valveOpen, isTrue);
+
+    await controller.removeSensor('SN-999');
+    expect(controller.sensors.length, initialCount);
+
+    // Theme mode persistence
+    await controller.setThemeMode('dark');
+    expect(controller.themeMode, 'dark');
+
+    // Notification center mark all read
+    controller.markAllAsRead();
+    expect(controller.unreadCount, 0);
   });
 }
