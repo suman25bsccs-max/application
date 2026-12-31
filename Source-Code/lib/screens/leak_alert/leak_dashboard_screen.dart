@@ -361,50 +361,60 @@ class _LeakDashboardScreenState extends State<LeakDashboardScreen> {
                         Card(
                           child: Padding(
                             padding: const EdgeInsets.all(20),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: (controller.valveOpen
-                                            ? const Color(0xFF2563EB)
-                                            : const Color(0xFFD97706))
-                                        .withValues(alpha: 0.12),
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  child: Icon(
-                                    controller.valveOpen
-                                        ? Icons.water_drop_rounded
-                                        : Icons.block_rounded,
-                                    color: controller.valveOpen
-                                        ? const Color(0xFF2563EB)
-                                        : const Color(0xFFD97706),
-                                  ),
-                                ),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Smart Water Valve',
-                                        style: textTheme.titleMedium?.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                        ),
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final stack = constraints.maxWidth < 520;
+                                final info = Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: (controller.valveOpen
+                                                ? const Color(0xFF2563EB)
+                                                : const Color(0xFFD97706))
+                                            .withValues(alpha: 0.12),
+                                        borderRadius: BorderRadius.circular(14),
                                       ),
-                                      Text(
+                                      child: Icon(
                                         controller.valveOpen
-                                            ? 'Status: ON • Auto-closes when a leak is detected'
-                                            : 'Status: OFF • Main water supply shut off',
-                                        style: textTheme.bodySmall?.copyWith(
-                                          color: colors.onSurfaceVariant,
-                                        ),
+                                            ? Icons.water_drop_rounded
+                                            : Icons.block_rounded,
+                                        color: controller.valveOpen
+                                            ? const Color(0xFF2563EB)
+                                            : const Color(0xFFD97706),
                                       ),
-                                    ],
-                                  ),
-                                ),
-                                Wrap(
+                                    ),
+                                    const SizedBox(width: 14),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Smart Water Valve',
+                                            style: textTheme.titleMedium
+                                                ?.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                          Text(
+                                            controller.valveOpen
+                                                ? 'Status: ON • Auto-closes on leak detection'
+                                                : 'Status: OFF • Main water supply shut off',
+                                            style:
+                                                textTheme.bodySmall?.copyWith(
+                                              color: colors.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                );
+
+                                final controls = Wrap(
                                   spacing: 8,
+                                  runSpacing: 8,
                                   children: [
                                     FilledButton(
                                       onPressed: controller.valveOpen
@@ -414,10 +424,12 @@ class _LeakDashboardScreenState extends State<LeakDashboardScreen> {
                                     ),
                                     OutlinedButton(
                                       onPressed: controller.valveOpen
-                                          ? () => controller.setValveOpen(false)
+                                          ? () =>
+                                              controller.setValveOpen(false)
                                           : null,
                                       style: OutlinedButton.styleFrom(
-                                        foregroundColor: const Color(0xFFDC2626),
+                                        foregroundColor:
+                                            const Color(0xFFDC2626),
                                         side: const BorderSide(
                                           color: Color(0xFFDC2626),
                                         ),
@@ -425,8 +437,27 @@ class _LeakDashboardScreenState extends State<LeakDashboardScreen> {
                                       child: const Text('OFF'),
                                     ),
                                   ],
-                                ),
-                              ],
+                                );
+
+                                if (stack) {
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      info,
+                                      const SizedBox(height: 14),
+                                      controls,
+                                    ],
+                                  );
+                                }
+                                return Row(
+                                  children: [
+                                    Expanded(child: info),
+                                    const SizedBox(width: 16),
+                                    controls,
+                                  ],
+                                );
+                              },
                             ),
                           ),
                         ),
