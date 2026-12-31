@@ -60,6 +60,8 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
     ],
   };
 
+  static const _floorNames = ['Ground', 'First', 'Second'];
+  int _selectedTabIndex = 0;
   String _selectedFloor = 'Ground';
   String _selectedRoomName = 'Kitchen';
 
@@ -103,23 +105,38 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
               ),
               const SizedBox(height: 16),
 
-              // Floor Selector
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: _floors.keys.map((floor) {
-                  final selected = floor == _selectedFloor;
-                  return ChoiceChip(
-                    label: Text('$floor Floor'),
-                    selected: selected,
-                    onSelected: (_) {
-                      setState(() {
-                        _selectedFloor = floor;
-                        _selectedRoomName = _floors[floor]!.first.first.name;
-                      });
-                    },
-                  );
-                }).toList(),
+              // Clickable Floor Tabs
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: DefaultTabController(
+                    length: _floorNames.length,
+                    initialIndex: _selectedTabIndex,
+                    child: TabBar(
+                      onTap: (index) {
+                        final floor = _floorNames[index];
+                        setState(() {
+                          _selectedTabIndex = index;
+                          _selectedFloor = floor;
+                          _selectedRoomName = _floors[floor]!.first.first.name;
+                        });
+                      },
+                      dividerColor: Colors.transparent,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      labelColor: Colors.white,
+                      unselectedLabelColor: colors.primary,
+                      indicator: BoxDecoration(
+                        color: colors.primary,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      tabs: const [
+                        Tab(text: 'Ground Floor'),
+                        Tab(text: 'First Floor'),
+                        Tab(text: 'Second Floor'),
+                      ],
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
 
