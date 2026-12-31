@@ -216,21 +216,74 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
 
               // Selected Room Details
               Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(18),
-                  leading: CircleAvatar(
-                    backgroundColor: statusColor.withValues(alpha: 0.12),
-                    child: PulseIndicator(
-                      color: statusColor,
-                      size: 8,
-                      active: isWarning,
-                    ),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: statusColor.withValues(alpha: 0.12),
+                            child: PulseIndicator(
+                              color: statusColor,
+                              size: 8,
+                              active: isWarning,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  active.name,
+                                  style: textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                Text(
+                                  '$_selectedFloor Floor',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              active.status,
+                              style: TextStyle(
+                                color: statusColor,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Divider(height: 24),
+                      Wrap(
+                        spacing: 24,
+                        runSpacing: 12,
+                        children: [
+                          _DetailItem(label: 'Room', value: active.name),
+                          _DetailItem(label: 'Floor', value: '$_selectedFloor Floor'),
+                          _DetailItem(label: 'Installed Sensor', value: active.sensor),
+                          _DetailItem(label: 'Sensor Status', value: active.status),
+                        ],
+                      ),
+                    ],
                   ),
-                  title: Text(
-                    '$_selectedFloor Floor • ${active.name}',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text('Sensor ${active.sensor} • Status: ${active.status}'),
                 ),
               ),
             ],
@@ -308,6 +361,36 @@ class _RoomBox extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DetailItem extends StatelessWidget {
+  const _DetailItem({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = Theme.of(context).colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          value,
+          style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ],
     );
   }
 }
