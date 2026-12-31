@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/app_constants.dart';
 import 'providers/leak_controller.dart';
+import 'screens/leak_alert/leak_blueprint_screen.dart';
 import 'screens/leak_alert/leak_dashboard_screen.dart';
-import 'screens/leak_alert/leak_report_form_screen.dart';
 import 'screens/leak_alert/leak_reports_screen.dart';
-import 'screens/leak_alert/leak_tips_screen.dart';
+import 'screens/leak_alert/leak_sensors_screen.dart';
+import 'screens/leak_alert/leak_settings_screen.dart';
 import 'theme/leak_alert_theme.dart';
 import 'widgets/responsive_shell.dart';
 
@@ -47,14 +48,26 @@ class _LeakAlertAppState extends State<LeakAlertApp> {
   Widget build(BuildContext context) {
     final destinations = [
       ResponsiveDestination(
-        label: 'Home',
-        icon: Icons.home_outlined,
-        selectedIcon: Icons.home,
+        label: 'Dashboard',
+        icon: Icons.dashboard_outlined,
+        selectedIcon: Icons.dashboard,
         child: LeakDashboardScreen(
           controller: _controller,
-          onReportLeak: () => _selectTab(2),
-          onViewReports: () => _selectTab(1),
+          onReportLeak: () => _selectTab(3),
+          onViewReports: () => _selectTab(3),
         ),
+      ),
+      const ResponsiveDestination(
+        label: 'Blueprint',
+        icon: Icons.map_outlined,
+        selectedIcon: Icons.map,
+        child: LeakBlueprintScreen(),
+      ),
+      const ResponsiveDestination(
+        label: 'Sensors',
+        icon: Icons.sensors_outlined,
+        selectedIcon: Icons.sensors,
+        child: LeakSensorsScreen(),
       ),
       ResponsiveDestination(
         label: 'Alerts',
@@ -62,20 +75,11 @@ class _LeakAlertAppState extends State<LeakAlertApp> {
         selectedIcon: Icons.notifications,
         child: LeakReportsScreen(controller: _controller),
       ),
-      ResponsiveDestination(
-        label: 'Report',
-        icon: Icons.add_alert_outlined,
-        selectedIcon: Icons.add_alert,
-        child: LeakReportFormScreen(
-          controller: _controller,
-          onSubmitted: () => _selectTab(1),
-        ),
-      ),
       const ResponsiveDestination(
-        label: 'Tips',
-        icon: Icons.menu_book_outlined,
-        selectedIcon: Icons.menu_book,
-        child: LeakTipsScreen(),
+        label: 'Settings',
+        icon: Icons.settings_outlined,
+        selectedIcon: Icons.settings,
+        child: LeakSettingsScreen(),
       ),
     ];
 
