@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0da3992] - 2026-12-31 12:18:12 IST
+
+- **Progression**: `0ae9fa4` --> `0da3992`
+- **Old Commit Hash**: `0ae9fa4`
+- **New Commit Hash**: `0da3992`
+- **Timestamp (IST)**: `2026-12-31 12:18:12 IST`
+- **Commit Message**: `initial project setup`
+
+### Progression Summary
+Added the responsive LeakAlert Flutter app structure inside Source-Code/lib/ without deleting existing working code.
+Created core constants, LeakReport model, SharedPreferences storage service, ChangeNotifier controller, and Material 3 light/dark theme.
+Built a responsive navigation shell (NavigationBar on mobile, NavigationRail on wide screens) and four LeakAlert screens.
+Added widget tests in Source-Code/test/leak_alert_test.dart while reusing existing dependencies.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__06-34-05.log (396 bytes) covers this session in VS Code on application.
+It records the prompt requesting a clean responsive LeakAlert app structure reusing existing technologies without deleting working code.
+It also shows the user running git add . and invoking the commit-progression-changelog-builder workflow with "initial project setup".
+The logged actions match the 12 new LeakAlert source/test files and the log file included in this commit.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
