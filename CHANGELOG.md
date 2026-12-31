@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8f31989] - 2026-12-31 14:13:56 IST
+
+- **Progression**: `7715f26` --> `064d585` --> `8f31989`
+- **Old Commit Hash**: `7715f26`
+- **New Commit Hash**: `8f31989`
+- **Timestamp (IST)**: `2026-12-31 14:13:56 IST`
+- **Commit Message**: `add leak alerts`
+
+### Progression Summary
+Added _showInstantLeakAlert in LeakSensorsScreen to trigger an immediate in-app leak alert dialog when a leak is simulated.
+Displayed Sensor Name, Room, Floor, and Detection Time (HH:MM:SS) with a pulsing red LEAK DETECTED! header.
+Automatically logged a high-severity LeakReport in LeakController so simulated leaks appear immediately on Dashboard and Alerts.
+Added an Acknowledge button to dismiss the dialog while keeping the sensor status red until reset.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__08-26-27.log covers this session.
+The file contains binary/control bytes and could not be rendered as plain text, so the commit diff was verified directly.
+The commit includes the updated leak_sensors_screen.dart and log file.
+
+---
+
 ## [7715f26] - 2026-12-31 14:10:24 IST
 
 - **Progression**: `a8b75a2` --> `13f8081` --> `7715f26`
