@@ -1,5 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../widgets/pulse_indicator.dart';
+
+class _BlueprintRoom {
+  const _BlueprintRoom({
+    required this.name,
+    required this.sensor,
+    required this.status,
+    required this.flex,
+  });
+
+  final String name;
+  final String sensor;
+  final String status; // 'Normal' | 'Warning'
+  final int flex;
+}
+
 class LeakBlueprintScreen extends StatefulWidget {
   const LeakBlueprintScreen({super.key});
 
@@ -8,21 +24,63 @@ class LeakBlueprintScreen extends StatefulWidget {
 }
 
 class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
-  String _selectedZone = 'Kitchen';
+  static const _floors = <String, List<List<_BlueprintRoom>>>{
+    'Ground': [
+      [
+        _BlueprintRoom(name: 'Living Room', sensor: 'SN-101', status: 'Normal', flex: 3),
+        _BlueprintRoom(name: 'Kitchen', sensor: 'SN-102', status: 'Warning', flex: 2),
+      ],
+      [
+        _BlueprintRoom(name: 'Hallway', sensor: 'SN-103', status: 'Normal', flex: 2),
+        _BlueprintRoom(name: 'Bathroom', sensor: 'SN-104', status: 'Normal', flex: 1),
+        _BlueprintRoom(name: 'Garage', sensor: 'SN-105', status: 'Normal', flex: 2),
+      ],
+    ],
+    'First': [
+      [
+        _BlueprintRoom(name: 'Master Bed', sensor: 'SN-201', status: 'Normal', flex: 3),
+        _BlueprintRoom(name: 'En-Suite', sensor: 'SN-202', status: 'Normal', flex: 2),
+      ],
+      [
+        _BlueprintRoom(name: 'Bedroom 2', sensor: 'SN-203', status: 'Normal', flex: 2),
+        _BlueprintRoom(name: 'Landing', sensor: 'SN-204', status: 'Normal', flex: 1),
+        _BlueprintRoom(name: 'Laundry', sensor: 'SN-205', status: 'Normal', flex: 2),
+      ],
+    ],
+    'Second': [
+      [
+        _BlueprintRoom(name: 'Study / Office', sensor: 'SN-301', status: 'Normal', flex: 3),
+        _BlueprintRoom(name: 'Guest Room', sensor: 'SN-302', status: 'Normal', flex: 2),
+      ],
+      [
+        _BlueprintRoom(name: 'Utility Tank', sensor: 'SN-303', status: 'Normal', flex: 2),
+        _BlueprintRoom(name: 'Washroom', sensor: 'SN-304', status: 'Normal', flex: 1),
+        _BlueprintRoom(name: 'Terrace Line', sensor: 'SN-305', status: 'Normal', flex: 2),
+      ],
+    ],
+  };
 
-  static const _zones = <Map<String, String>>[
-    {'name': 'Kitchen', 'status': 'Warning', 'sensor': 'SN-101 • Under Sink'},
-    {'name': 'Bathroom', 'status': 'Normal', 'sensor': 'SN-102 • Shower Line'},
-    {'name': 'Laundry', 'status': 'Normal', 'sensor': 'SN-103 • Washer Drain'},
-    {'name': 'Garage', 'status': 'Normal', 'sensor': 'SN-104 • Main Valve'},
-  ];
+  String _selectedFloor = 'Ground';
+  String _selectedRoomName = 'Kitchen';
+
+  _BlueprintRoom get _selectedRoom {
+    final rows = _floors[_selectedFloor]!;
+    for (final row in rows) {
+      for (final room in row) {
+        if (room.name == _selectedRoomName) return room;
+      }
+    }
+    return rows.first.first;
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    final active = _zones.firstWhere((z) => z['name'] == _selectedZone);
-    final isWarning = active['status'] == 'Warning';
+    final rows = _floors[_selectedFloor]!;
+    final active = _selectedRoom;
+    final isWarning = active.status == 'Warning';
+    final statusColor = isWarning ? const Color(0xFFDC2626) : const Color(0xFF059669);
 
     return SafeArea(
       child: Center(
@@ -40,120 +98,197 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Select a zone to inspect installed leak sensors and pipe status.',
+                '2D top-view floor plan. Switch floors and tap a room to inspect its sensor.',
                 style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
+
+              // Floor Selector
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _floors.keys.map((floor) {
+                  final selected = floor == _selectedFloor;
+                  return ChoiceChip(
+                    label: Text('$floor Floor'),
+                    selected: selected,
+                    onSelected: (_) {
+                      setState(() {
+                        _selectedFloor = floor;
+                        _selectedRoomName = _floors[floor]!.first.first.name;
+                      });
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 16),
+
+              // 2D Top-View Blueprint Canvas
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Ground Floor Layout',
-                        style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '$_selectedFloor Floor — Top View',
+                              style: textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            'Scale 1:100',
+                            style: textTheme.labelSmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 16),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final columns = constraints.maxWidth >= 600 ? 2 : 1;
-                          final tileWidth = columns == 1
-                              ? constraints.maxWidth
-                              : (constraints.maxWidth - 12) / 2;
-                          return Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: _zones.map((zone) {
-                              final selected = zone['name'] == _selectedZone;
-                              final warning = zone['status'] == 'Warning';
-                              final accent =
-                                  warning ? const Color(0xFFDC2626) : colors.primary;
-                              return SizedBox(
-                                width: tileWidth,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(14),
-                                  onTap: () => setState(() => _selectedZone = zone['name']!),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(18),
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? accent.withValues(alpha: 0.1)
-                                          : colors.surface,
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color: selected
-                                            ? accent
-                                            : Theme.of(context).dividerColor,
-                                        width: selected ? 1.8 : 1,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Icon(
-                                          warning
-                                              ? Icons.warning_amber_rounded
-                                              : Icons.check_circle_outline,
-                                          color: accent,
-                                        ),
-                                        const SizedBox(width: 12),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        child: Container(
+                          key: ValueKey<String>(_selectedFloor),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEFF6FF),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: colors.primary.withValues(alpha: 0.45),
+                              width: 2,
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              for (var r = 0; r < rows.length; r++) ...[
+                                if (r > 0) const SizedBox(height: 8),
+                                SizedBox(
+                                  height: 120,
+                                  child: Row(
+                                    children: [
+                                      for (var c = 0; c < rows[r].length; c++) ...[
+                                        if (c > 0) const SizedBox(width: 8),
                                         Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                zone['name']!,
-                                                style: const TextStyle(
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                              Text(
-                                                zone['sensor']!,
-                                                style: textTheme.bodySmall?.copyWith(
-                                                  color: colors.onSurfaceVariant,
-                                                ),
-                                              ),
-                                            ],
+                                          flex: rows[r][c].flex,
+                                          child: _RoomBox(
+                                            room: rows[r][c],
+                                            selected: rows[r][c].name == active.name,
+                                            onTap: () => setState(
+                                              () => _selectedRoomName = rows[r][c].name,
+                                            ),
                                           ),
                                         ),
                                       ],
-                                    ),
+                                    ],
                                   ),
                                 ),
-                              );
-                            }).toList(),
-                          );
-                        },
+                              ],
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Selected Room Details
               Card(
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(18),
                   leading: CircleAvatar(
-                    backgroundColor: (isWarning
-                            ? const Color(0xFFDC2626)
-                            : const Color(0xFF059669))
-                        .withValues(alpha: 0.12),
-                    child: Icon(
-                      Icons.sensors_outlined,
-                      color: isWarning
-                          ? const Color(0xFFDC2626)
-                          : const Color(0xFF059669),
+                    backgroundColor: statusColor.withValues(alpha: 0.12),
+                    child: PulseIndicator(
+                      color: statusColor,
+                      size: 8,
+                      active: isWarning,
                     ),
                   ),
                   title: Text(
-                    'Selected Zone: ${active['name']}',
+                    '$_selectedFloor Floor • ${active.name}',
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  subtitle: Text('${active['sensor']} • Status: ${active['status']}'),
+                  subtitle: Text('Sensor ${active.sensor} • Status: ${active.status}'),
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RoomBox extends StatelessWidget {
+  const _RoomBox({
+    required this.room,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _BlueprintRoom room;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final warning = room.status == 'Warning';
+    final accent = warning ? const Color(0xFFDC2626) : colors.primary;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: selected ? accent.withValues(alpha: 0.12) : Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: selected ? accent : colors.primary.withValues(alpha: 0.35),
+            width: selected ? 2 : 1.2,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    room.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13,
+                      color: warning ? const Color(0xFFDC2626) : const Color(0xFF0F172A),
+                    ),
+                  ),
+                ),
+                PulseIndicator(
+                  color: warning ? const Color(0xFFDC2626) : const Color(0xFF059669),
+                  size: 6,
+                  active: warning,
+                ),
+              ],
+            ),
+            Text(
+              room.sensor,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ],
         ),
       ),
     );
