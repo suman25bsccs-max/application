@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e1725e8] - 2026-12-31 12:55:46 IST
+
+- **Progression**: `27a6fe6` --> `b7abde2` --> `e1725e8`
+- **Old Commit Hash**: `27a6fe6`
+- **New Commit Hash**: `e1725e8`
+- **Timestamp (IST)**: `2026-12-31 12:55:46 IST`
+- **Commit Message**: `add dashboard ststistics`
+
+### Progression Summary
+Updated LeakDashboardScreen summary cards to display realistic demo metrics for Total Sensors, Active Sensors, Leak Detected, and Water Valve status.
+Converted LeakDashboardScreen to a StatefulWidget to support toggling the Water Valve between Open and Closed with AnimatedTap feedback.
+Wired PulseIndicator to the Leak Detected card so active open leaks pulse visibly for immediate attention.
+Preserved the responsive 4/2/1-column layout and consistent blue and white Material 3 theme.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__07-08-39.log (762 bytes) covers this session.
+It records the request to add working dashboard cards for total sensors, active sensors, leak detected, and water valve status with realistic demo data.
+It also captures git add . and invoking the commit workflow with "add dashboard ststistics".
+The logged actions match the updated leak_dashboard_screen.dart and log file included in this commit.
+
+---
+
 ## [27a6fe6] - 2026-12-31 12:50:30 IST
 
 - **Progression**: `47522d1` --> `53377b2` --> `27a6fe6`
