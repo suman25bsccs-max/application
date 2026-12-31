@@ -75,25 +75,35 @@ class _LeakAlertAppState extends State<LeakAlertApp> {
         selectedIcon: Icons.notifications,
         child: LeakReportsScreen(controller: _controller),
       ),
-      const ResponsiveDestination(
+      ResponsiveDestination(
         label: 'Settings',
         icon: Icons.settings_outlined,
         selectedIcon: Icons.settings,
-        child: LeakSettingsScreen(),
+        child: LeakSettingsScreen(controller: _controller),
       ),
     ];
 
-    return MaterialApp(
-      title: AppConstants.appName,
-      debugShowCheckedModeBanner: false,
-      theme: LeakAlertTheme.light,
-      darkTheme: LeakAlertTheme.dark,
-      themeMode: ThemeMode.system,
-      home: ResponsiveShell(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: _selectTab,
-        destinations: destinations,
-      ),
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) {
+        final mode = switch (_controller.themeMode) {
+          'light' => ThemeMode.light,
+          'dark' => ThemeMode.dark,
+          _ => ThemeMode.system,
+        };
+        return MaterialApp(
+          title: AppConstants.appName,
+          debugShowCheckedModeBanner: false,
+          theme: LeakAlertTheme.light,
+          darkTheme: LeakAlertTheme.dark,
+          themeMode: mode,
+          home: ResponsiveShell(
+            selectedIndex: _selectedIndex,
+            onDestinationSelected: _selectTab,
+            destinations: destinations,
+          ),
+        );
+      },
     );
   }
 }

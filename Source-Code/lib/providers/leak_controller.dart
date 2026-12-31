@@ -19,6 +19,10 @@ class LeakController extends ChangeNotifier {
   ];
   bool _isLoading = false;
   bool _valveOpen = true;
+  bool _pushAlerts = true;
+  bool _autoShutoff = true;
+  bool _offlineBackup = true;
+  String _themeMode = 'system'; // 'system' | 'light' | 'dark'
   LeakStatus? _statusFilter;
   final Set<String> _readReportIds = {};
 
@@ -26,7 +30,32 @@ class LeakController extends ChangeNotifier {
   List<Map<String, String>> get sensors => List.unmodifiable(_sensors);
   bool get isLoading => _isLoading;
   bool get valveOpen => _valveOpen;
+  bool get pushAlerts => _pushAlerts;
+  bool get autoShutoff => _autoShutoff;
+  bool get offlineBackup => _offlineBackup;
+  String get themeMode => _themeMode;
   LeakStatus? get statusFilter => _statusFilter;
+
+  void setThemeMode(String mode) {
+    if (_themeMode == mode) return;
+    _themeMode = mode;
+    notifyListeners();
+  }
+
+  void setPushAlerts(bool value) {
+    _pushAlerts = value;
+    notifyListeners();
+  }
+
+  void setAutoShutoff(bool value) {
+    _autoShutoff = value;
+    notifyListeners();
+  }
+
+  void setOfflineBackup(bool value) {
+    _offlineBackup = value;
+    notifyListeners();
+  }
 
   int get unreadCount =>
       _reports.where((report) => !_readReportIds.contains(report.id)).length;
@@ -85,11 +114,13 @@ class LeakController extends ChangeNotifier {
     final index = _sensors.indexWhere((s) => s['id'] == id);
     if (index == -1) return;
     _sensors[index] = {..._sensors[index], 'status': status};
-    if (status == 'Warning') {
+    if (status == 'Warning' && _autoShutoff) {
       _valveOpen = false;
     }
     notifyListeners();
-    await _storage.saveSensors(_sensors);
+    if (_offlineBackup) {
+      await _storage.saveSensors(_sensors);
+    }
   }
 
   List<LeakReport> get filteredReports {
