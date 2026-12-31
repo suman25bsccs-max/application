@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/leak_report.dart';
 import '../../providers/leak_controller.dart';
 import '../../widgets/animated_tap.dart';
 import '../../widgets/pulse_indicator.dart';
@@ -122,6 +123,57 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
         content: Text(
           'Installed ${installed['id']} in ${installed['floor']} • ${installed['room']}.',
         ),
+      ),
+    );
+  }
+
+  void _showInstantLeakAlert(Map<String, String> sensor, DateTime detectedAt) {
+    final hh = detectedAt.hour.toString().padLeft(2, '0');
+    final mm = detectedAt.minute.toString().padLeft(2, '0');
+    final ss = detectedAt.second.toString().padLeft(2, '0');
+    final timeLabel = '$hh:$mm:$ss';
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Row(
+          children: [
+            const PulseIndicator(color: Color(0xFFDC2626), size: 9),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text(
+                'LEAK DETECTED!',
+                style: TextStyle(
+                  color: Color(0xFFDC2626),
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Sensor Name: ${sensor['id']}',
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            Text('Room: ${sensor['room']}'),
+            const SizedBox(height: 6),
+            Text('Floor: ${sensor['floor']} Floor'),
+            const SizedBox(height: 6),
+            Text('Detection Time: $timeLabel'),
+          ],
+        ),
+        actions: [
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFDC2626),
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Acknowledge'),
+          ),
+        ],
       ),
     );
   }
@@ -293,15 +345,26 @@ class _LeakSensorsScreenState extends State<LeakSensorsScreen> {
                                         sensor['id']!,
                                         nextStatus,
                                       );
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            isWarning
-                                                ? '${sensor['id']} reset to Normal.'
-                                                : 'Leak simulated on ${sensor['id']}! Status set to red.',
+                                      if (!isWarning) {
+                                        final now = DateTime.now();
+                                        widget.controller.addReport(
+                                          title: 'Leak at ${sensor['id']}',
+                                          location:
+                                              '${sensor['floor']} Floor • ${sensor['room']}',
+                                          description:
+                                              'Instant sensor alert triggered at ${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}.',
+                                          severity: LeakSeverity.high,
+                                        );
+                                        _showInstantLeakAlert(sensor, now);
+                                      } else {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              '${sensor['id']} reset to Normal.',
+                                            ),
                                           ),
-                                        ),
-                                      );
+                                        );
+                                      }
                                     },
                                   ),
                                   IconButton(
