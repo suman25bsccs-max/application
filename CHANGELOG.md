@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a26f4c6] - 2026-12-31 13:58:24 IST
+
+- **Progression**: `e2e3e9a` --> `44f1c77` --> `a26f4c6`
+- **Old Commit Hash**: `e2e3e9a`
+- **New Commit Hash**: `a26f4c6`
+- **Timestamp (IST)**: `2026-12-31 13:58:24 IST`
+- **Commit Message**: `add sensor indicators`
+
+### Progression Summary
+Added compact animated 2D sensor icon badges inside every room box on LeakBlueprintScreen.
+Used green (#22C55E) for safe/normal sensors, red (#EF4444) for leaks/warnings, and grey (#94A3B8) for offline/unmonitored rooms.
+Paired each circular Icons.sensors badge with PulseIndicator so active sensors animate smoothly while offline rooms stay static.
+Kept the blue technical blueprint layout clean, compact, and easy to read.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__08-26-27.log (158 bytes) covers this session.
+It records the request to show small animated 2D sensor icons inside rooms using green for safe, red for leak, and grey for offline.
+It also captures git add . and invoking the commit workflow with "add sensor indicators".
+The logged actions match the updated leak_blueprint_screen.dart and log files included in this commit.
+
+---
+
 ## [e2e3e9a] - 2026-12-31 13:27:53 IST
 
 - **Progression**: `c9a57da` --> `41c35db` --> `e2e3e9a`
