@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [47522d1] - 2026-12-31 12:47:34 IST
+
+- **Progression**: `54d32d6` --> `085d88a` --> `47522d1`
+- **Old Commit Hash**: `54d32d6`
+- **New Commit Hash**: `47522d1`
+- **Timestamp (IST)**: `2026-12-31 12:47:34 IST`
+- **Commit Message**: `add app navigation`
+
+### Progression Summary
+Added working navigation across five destinations: Dashboard, House Blueprint, Sensors, Alerts, and Settings.
+Created LeakBlueprintScreen with selectable floor zones and sensor status indicators.
+Created LeakSensorsScreen displaying connected detectors, battery health, and Online/Alert badges.
+Created LeakSettingsScreen with notification and monitoring toggles while keeping the blue and white design consistent.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__07-08-39.log (406 bytes) covers this session.
+It records the request to add working navigation for dashboard, house blueprint, sensors, alert, and settings with consistent design.
+It also captures git add . and invoking the commit workflow with "add app navigation".
+The logged actions match the three new screen files, updated leak_alert_app.dart, and log file included in this commit.
+
+---
+
 ## [54d32d6] - 2026-12-31 12:41:48 IST
 
 - **Progression**: `0da3992` --> `822961b` --> `54d32d6`
