@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9191388] - 2026-12-31 14:28:12 IST
+
+- **Progression**: `f985642` --> `c015525` --> `9191388`
+- **Old Commit Hash**: `f985642`
+- **New Commit Hash**: `9191388`
+- **Timestamp (IST)**: `2026-12-31 14:28:12 IST`
+- **Commit Message**: `add notification center`
+
+### Progression Summary
+Added unreadCount, isReportRead(), markAsRead(), and markAllAsRead() to LeakController to power the in-app notification center.
+Added a notification bell button with a live unread count Badge in the LeakDashboardScreen header bar.
+Built a modal bottom sheet displaying leak warnings with red warning icons for open leaks and bold titles for unread items.
+Added per-item Mark read (and tap-to-read) plus a Mark all read button while keeping the blue and white design consistent.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__08-26-27.log covers this session.
+The file contains binary/control bytes and could not be rendered as plain text, so the commit diff was verified directly.
+The commit includes leak_controller.dart, leak_dashboard_screen.dart, and the updated log file.
+
+---
+
 ## [f985642] - 2026-12-31 14:25:06 IST
 
 - **Progression**: `af92ec5` --> `e28e120` --> `f985642`
