@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b86d39e] - 2026-12-31 14:32:48 IST
+
+- **Progression**: `9191388` --> `89d2648` --> `b86d39e`
+- **Old Commit Hash**: `9191388`
+- **New Commit Hash**: `b86d39e`
+- **Timestamp (IST)**: `2026-12-31 14:32:48 IST`
+- **Commit Message**: `add setting page`
+
+### Progression Summary
+Added themeMode, pushAlerts, autoShutoff, and offlineBackup state and setters to LeakController.
+Upgraded LeakSettingsScreen with a live System/Light/Dark SegmentedButton theme selector.
+Wired Instant leak alerts, Auto shut-off valve, and Offline local backup toggles directly to controller behavior.
+Added basic app information displaying the app name, tagline, version 1.0.0, and live local data counts.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__09-00-00.log and 2026-12-31__08-26-27.log cover this session.
+The updated log files were committed alongside the settings page changes.
+The commit includes leak_alert_app.dart, leak_controller.dart, leak_settings_screen.dart, and both log files.
+
+---
+
 ## [9191388] - 2026-12-31 14:28:12 IST
 
 - **Progression**: `f985642` --> `c015525` --> `9191388`
