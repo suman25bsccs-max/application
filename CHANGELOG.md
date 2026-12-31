@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b8c0be2] - 2026-12-31 14:43:39 IST
+
+- **Progression**: `4e9c62b` --> `05231e5` --> `b8c0be2`
+- **Old Commit Hash**: `4e9c62b`
+- **New Commit Hash**: `b8c0be2`
+- **Timestamp (IST)**: `2026-12-31 14:43:39 IST`
+- **Commit Message**: `improve responsive design`
+
+### Progression Summary
+Wrapped the Smart Water Valve control card in LeakDashboardScreen with a LayoutBuilder so ON/OFF controls stack cleanly on mobile (< 520px).
+Replaced the fixed Row header in LeakSensorsScreen with a responsive Wrap so the Add Sensor button wraps smoothly without overflowing.
+Preserved ResponsiveShell breakpoints across mobile (NavigationBar), tablet (compact NavigationRail), and desktop (extended sidebar).
+Maintained consistent spacing and centered max-width containers across all LeakAlert pages.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__09-00-00.log covers this session.
+The updated log file was committed alongside the responsive design improvements.
+The commit includes leak_dashboard_screen.dart, leak_sensors_screen.dart, and the updated log file.
+
+---
+
 ## [4e9c62b] - 2026-12-31 14:40:24 IST
 
 - **Progression**: `a3ccf18` --> `3c45cf3` --> `4e9c62b`
