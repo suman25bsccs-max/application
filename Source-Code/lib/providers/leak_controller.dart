@@ -31,11 +31,11 @@ class LeakController extends ChangeNotifier {
         .toList();
   }
 
-  void addSensor({
+  Future<void> addSensor({
     required String id,
     required String floor,
     required String room,
-  }) {
+  }) async {
     _sensors.insert(0, {
       'id': id.trim(),
       'floor': floor,
@@ -44,11 +44,13 @@ class LeakController extends ChangeNotifier {
       'battery': '100%',
     });
     notifyListeners();
+    await _storage.saveSensors(_sensors);
   }
 
-  void removeSensor(String id) {
+  Future<void> removeSensor(String id) async {
     _sensors.removeWhere((s) => s['id'] == id);
     notifyListeners();
+    await _storage.saveSensors(_sensors);
   }
 
   List<LeakReport> get filteredReports {
@@ -75,6 +77,13 @@ class LeakController extends ChangeNotifier {
       _reports
         ..clear()
         ..addAll(loaded.isEmpty ? _seedReports() : loaded);
+
+      final savedSensors = await _storage.loadSensors();
+      if (savedSensors != null) {
+        _sensors
+          ..clear()
+          ..addAll(savedSensors);
+      }
     } finally {
       _isLoading = false;
       notifyListeners();

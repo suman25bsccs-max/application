@@ -23,4 +23,21 @@ class LeakStorageService {
     final encoded = jsonEncode(reports.map((report) => report.toJson()).toList());
     await prefs.setString(AppConstants.reportsStorageKey, encoded);
   }
+
+  Future<List<Map<String, String>>?> loadSensors() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(AppConstants.sensorsStorageKey);
+    if (raw == null || raw.isEmpty) return null;
+
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    return decoded
+        .whereType<Map<String, dynamic>>()
+        .map((item) => item.map((k, v) => MapEntry(k, v?.toString() ?? '')))
+        .toList();
+  }
+
+  Future<void> saveSensors(List<Map<String, String>> sensors) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(AppConstants.sensorsStorageKey, jsonEncode(sensors));
+  }
 }
