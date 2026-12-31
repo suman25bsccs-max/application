@@ -10,3 +10,6 @@ creat_a_clean_2d_top_[BACKSPACE]-_[BACKSPACE]view_house_blue_peint[RCONTROL][RCO
 /commitcreat_three_[BACKSPACE]-floors_blueprint
 add_clickable_ground_flooe[BACKSPACE]r_,_first_floor_and_second_floor_tabs_._each_tab_must_display_its_owb[BACKSPACE]n_blue_[BACKSPACE]printgit_add_.
 /commitadd_floor_switching
+add_kitchen_,bathroom_,_bedroom_,_livingroom_,_[BACKSPACE][BACKSPACE]and_untility_room_to_suitable_floors._show_room_names_clearlygit_add_._
+/commitadd_house_room
+make_every_room_clickable_._show_its_name_,_floorsgit_commit_-m_[RSHIFT]'[LSHIFT]Commit3[RSHIFT]'
