@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2122f5b] - 2026-12-31 13:16:40 IST
+
+- **Progression**: `aecfb09` --> `27fdbf4` --> `2122f5b`
+- **Old Commit Hash**: `aecfb09`
+- **New Commit Hash**: `2122f5b`
+- **Timestamp (IST)**: `2026-12-31 13:16:40 IST`
+- **Commit Message**: `add room interactions`
+
+### Progression Summary
+Upgraded the selected room details card in LeakBlueprintScreen so tapping any room shows structured sensor info.
+Displayed Room name, Floor, Installed Sensor ID, and Sensor Status inside a clean responsive Wrap layout.
+Added a color-coded status badge with PulseIndicator so Warning rooms highlight clearly when selected.
+Added the reusable _DetailItem helper widget while keeping the blue and white Material 3 design consistent.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__07-08-39.log (1,988 bytes) covers this session.
+It records the request to make every room clickable and show its name, floor, installed sensors, and sensor status when selected.
+It also captures git add . and invoking the commit workflow with "add room interactions".
+The logged actions match the updated leak_blueprint_screen.dart and log file included in this commit.
+
+---
+
 ## [aecfb09] - 2026-12-31 13:06:13 IST
 
 - **Progression**: `00f6b0b` --> `785a6ef` --> `aecfb09`
