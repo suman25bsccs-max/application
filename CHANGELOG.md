@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5e874b0] - 2026-12-31 14:04:59 IST
+
+- **Progression**: `a26f4c6` --> `d72795c` --> `5e874b0`
+- **Old Commit Hash**: `a26f4c6`
+- **New Commit Hash**: `5e874b0`
+- **Timestamp (IST)**: `2026-12-31 14:04:59 IST`
+- **Commit Message**: `add sensor details`
+
+### Progression Summary
+Made the small animated 2D sensor icon badges inside every room box on LeakBlueprintScreen clickable.
+Added _showSensorDetailsSheet using showModalBottomSheet to open a clean Sensor Details panel.
+Displayed Sensor ID, Room, Floor, Status (with PulseIndicator badge), and Last Activity in a responsive Wrap layout.
+Kept the blue technical blueprint design consistent and easy to read with zero new dependencies.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__08-26-27.log (288 bytes) covers this session.
+It records the request to make sensor icons clickable and show sensor ID, room, floor, status, and last activity in a details panel.
+It also captures git add . and invoking the commit workflow with "add sensor details".
+The logged actions match the updated leak_blueprint_screen.dart and log file included in this commit.
+
+---
+
 ## [a26f4c6] - 2026-12-31 13:58:24 IST
 
 - **Progression**: `e2e3e9a` --> `44f1c77` --> `a26f4c6`
