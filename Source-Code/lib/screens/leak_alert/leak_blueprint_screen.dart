@@ -33,29 +33,29 @@ class _LeakBlueprintScreenState extends State<LeakBlueprintScreen> {
       [
         _BlueprintRoom(name: 'Hallway', sensor: 'SN-103', status: 'Normal', flex: 2),
         _BlueprintRoom(name: 'Bathroom', sensor: 'SN-104', status: 'Normal', flex: 1),
-        _BlueprintRoom(name: 'Garage', sensor: 'SN-105', status: 'Normal', flex: 2),
+        _BlueprintRoom(name: 'Utility Room', sensor: 'SN-105', status: 'Normal', flex: 2),
       ],
     ],
     'First': [
       [
-        _BlueprintRoom(name: 'Master Bed', sensor: 'SN-201', status: 'Normal', flex: 3),
-        _BlueprintRoom(name: 'En-Suite', sensor: 'SN-202', status: 'Normal', flex: 2),
+        _BlueprintRoom(name: 'Bedroom 1', sensor: 'SN-201', status: 'Normal', flex: 3),
+        _BlueprintRoom(name: 'Bathroom', sensor: 'SN-202', status: 'Normal', flex: 2),
       ],
       [
         _BlueprintRoom(name: 'Bedroom 2', sensor: 'SN-203', status: 'Normal', flex: 2),
         _BlueprintRoom(name: 'Landing', sensor: 'SN-204', status: 'Normal', flex: 1),
-        _BlueprintRoom(name: 'Laundry', sensor: 'SN-205', status: 'Normal', flex: 2),
+        _BlueprintRoom(name: 'Utility Room', sensor: 'SN-205', status: 'Normal', flex: 2),
       ],
     ],
     'Second': [
       [
-        _BlueprintRoom(name: 'Study / Office', sensor: 'SN-301', status: 'Normal', flex: 3),
-        _BlueprintRoom(name: 'Guest Room', sensor: 'SN-302', status: 'Normal', flex: 2),
+        _BlueprintRoom(name: 'Living Room', sensor: 'SN-301', status: 'Normal', flex: 3),
+        _BlueprintRoom(name: 'Bedroom 3', sensor: 'SN-302', status: 'Normal', flex: 2),
       ],
       [
-        _BlueprintRoom(name: 'Utility Tank', sensor: 'SN-303', status: 'Normal', flex: 2),
-        _BlueprintRoom(name: 'Washroom', sensor: 'SN-304', status: 'Normal', flex: 1),
-        _BlueprintRoom(name: 'Terrace Line', sensor: 'SN-305', status: 'Normal', flex: 2),
+        _BlueprintRoom(name: 'Utility Room', sensor: 'SN-303', status: 'Normal', flex: 2),
+        _BlueprintRoom(name: 'Bathroom', sensor: 'SN-304', status: 'Normal', flex: 1),
+        _BlueprintRoom(name: 'Terrace', sensor: 'SN-305', status: 'Normal', flex: 2),
       ],
     ],
   };
@@ -281,11 +281,11 @@ class _RoomBox extends StatelessWidget {
                 Expanded(
                   child: Text(
                     room.name,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
                       color: warning ? const Color(0xFFDC2626) : const Color(0xFF0F172A),
                     ),
                   ),
