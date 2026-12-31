@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [a8b75a2] - 2026-12-31 14:08:23 IST
+
+- **Progression**: `5e874b0` --> `cad87b6` --> `a8b75a2`
+- **Old Commit Hash**: `5e874b0`
+- **New Commit Hash**: `a8b75a2`
+- **Timestamp (IST)**: `2026-12-31 14:08:23 IST`
+- **Commit Message**: `save sensor data`
+
+### Progression Summary
+Added sensorsStorageKey in AppConstants to persist installed sensors using the existing shared_preferences package.
+Implemented loadSensors() and saveSensors() in LeakStorageService with JSON serialization and proper empty-list handling.
+Updated LeakController so load() restores saved sensors on app startup/refresh while falling back to defaults on first run.
+Updated addSensor() and removeSensor() to automatically save sensor changes to local storage.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__08-26-27.log (982 bytes) covers this session.
+It could not be read as plain text by the file reader due to binary/control bytes, so the commit diff was verified directly.
+The commit includes the three updated Dart files for local sensor persistence and the updated log file.
+
+---
+
 ## [5e874b0] - 2026-12-31 14:04:59 IST
 
 - **Progression**: `a26f4c6` --> `d72795c` --> `5e874b0`
