@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [00f6b0b] - 2026-12-31 13:03:09 IST
+
+- **Progression**: `edbe9fe` --> `4aefd25` --> `00f6b0b`
+- **Old Commit Hash**: `edbe9fe`
+- **New Commit Hash**: `00f6b0b`
+- **Timestamp (IST)**: `2026-12-31 13:03:09 IST`
+- **Commit Message**: `add floor switching`
+
+### Progression Summary
+Replaced the floor selector ChoiceChips in LeakBlueprintScreen with clickable Ground Floor, First Floor, and Second Floor tabs.
+Styled the TabBar inside a clean card with a primary blue pill indicator and white active text.
+Wired each tab to smoothly display its own 2D top-view blueprint via AnimatedSwitcher.
+Automatically updated the active room detail summary to match the selected floor.
+
+### Keylogger Report
+setup/keylogger/Windows/logs/2026-12-31__07-08-39.log (1,312 bytes) covers this session.
+It records the request to add clickable Ground Floor, First Floor, and Second Floor tabs with each tab displaying its own blueprint.
+It also captures git add . and invoking the commit workflow with "add floor switching".
+The logged actions match the updated leak_blueprint_screen.dart and log file included in this commit.
+
+---
+
 ## [edbe9fe] - 2026-12-31 12:59:35 IST
 
 - **Progression**: `e1725e8` --> `5850417` --> `edbe9fe`
